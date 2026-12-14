@@ -1,0 +1,17 @@
+{
+  "run_id": "ec98a0e2802d45d3b2923601fc6afd44",
+  "thread_id": "memoria-7b2f2c55aa4f4543ac54939e2ef8ec6b",
+  "prompt_sha256": "18a76a26716aff3388ce7d36d3a9927adfeb5ee506db92be2e7306cccab9ef34",
+  "events": [
+    {
+      "orden": 1,
+      "evento": "pregunta",
+      "texto": "Recordá para este hilo el nombre ficticio Faro Violeta. Respondé solo con una confirmación."
+    },
+    {
+      "orden": 2,
+      "evento": "respuesta",
+      "texto": "Confirmado."
+    }
+  ]
+}

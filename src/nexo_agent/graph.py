@@ -6,9 +6,9 @@ from langchain_core.tools import BaseTool
 from langgraph.checkpoint.base import BaseCheckpointSaver
 from langgraph.graph import START, MessagesState, StateGraph
 from langgraph.graph.state import CompiledStateGraph
-from langgraph.prebuilt import ToolNode, tools_condition
+from langgraph.prebuilt import tools_condition
 
-from .tools import describe_tool_error
+from .tool_dedup import build_tool_node
 
 RECURSION_LIMIT = 10
 CONTEXT_TURNS = 6
@@ -65,7 +65,7 @@ def build_graph(
 
     graph = StateGraph(MessagesState)
     graph.add_node("model", call_model)
-    graph.add_node("tools", ToolNode(tools, handle_tool_errors=describe_tool_error))
+    graph.add_node("tools", build_tool_node(tools))
     graph.add_edge(START, "model")
     graph.add_conditional_edges("model", tools_condition)
     graph.add_edge("tools", "model")

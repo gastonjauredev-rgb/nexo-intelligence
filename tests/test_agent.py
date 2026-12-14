@@ -1,8 +1,10 @@
+import asyncio
 import json
+import re
 import tempfile
 import unittest
 from pathlib import Path
-from unittest.mock import AsyncMock
+from unittest.mock import AsyncMock, Mock, call as mock_call
 
 import aiosqlite
 from httpx2 import AsyncClient, MockTransport, Response
@@ -223,6 +225,126 @@ class TestAgent(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(humans, [f"Turno {index}" for index in range(2, 8)])
         self.assertFalse(any(isinstance(message, ToolMessage) for message in model.inputs[-1]))
 
+    async def test_identical_search_reuses_result_and_traces_source(self):
+        model = ScriptedModel(
+            call(SEARCH, {"consulta": "DNS"}, "original"),
+            call(SEARCH, {"consulta": "DNS"}, "duplicada"),
+            AIMessage("Listo."),
+        )
+        _, events = await self.execute(model)
+        self.search.assert_awaited_once_with("DNS")
+        results = [event for event in events if event["evento"] == "resultado"]
+        self.assertEqual([result["llamada_id"] for result in results], ["original", "duplicada"])
+        self.assertEqual([result["ejecucion"] for result in results], ["ejecutada", "reutilizada"])
+        self.assertEqual(results[1]["reutilizado_de"], "original")
+        self.assertEqual(results[0]["resultado"], results[1]["resultado"])
+
+    async def test_doh_regression_normalizes_searches_and_reuses_fragment_reads(self):
+        fragments = [f"{index:064x}" for index in range(5)]
+
+        class Corpus(dict):
+            pass
+
+        corpus = Corpus({fragment: {**RECORD, "indice": index} for index, fragment in enumerate(fragments)})
+        corpus.get = Mock(wraps=corpus.get)
+        self.search.return_value = [
+            Document(page_content="", metadata={"id": fragment}) for fragment in fragments
+        ]
+        reads = [
+            AIMessage("", tool_calls=[
+                {"name": READ, "args": {"fragmento_id": fragment}, "id": f"{batch}-{index}"}
+                for index, fragment in enumerate(fragments)
+            ])
+            for batch in ("primera", "segunda")
+        ]
+        self.tools = build_tools(self.search, corpus)
+        model = ScriptedModel(
+            call(SEARCH, {"consulta": "Configuración de DNS sobre HTTPS"}, "a"),
+            call(SEARCH, {"consulta": "  CONFIGURACIO\u0301N de   dns sobre https "}, "b"),
+            call(SEARCH, {"consulta": "configuración de dns sobre https"}, "c"),
+            *reads,
+            AIMessage("El fragmento no detalla la configuración de DoH."),
+        )
+        graph = build_graph(model, self.tools, InMemorySaver())
+        trace = ExecutionTrace("doh", "¿Cómo se configura DoH?")
+        await run_turn(graph, "¿Cómo se configura DoH?", "doh", trace)
+        self.search.assert_awaited_once_with("Configuración de DNS sobre HTTPS")
+        self.assertEqual(corpus.get.call_args_list, [mock_call(fragment) for fragment in fragments])
+        results = [event for event in trace.data["events"] if event["evento"] == "resultado"]
+        self.assertEqual([result.get("reutilizado_de") for result in results],
+                         [None, "a", "a", *([None] * 5), *(f"primera-{i}" for i in range(5))])
+        snapshot = await graph.aget_state(session_config("doh"))
+        tool_messages = [message for message in snapshot.values["messages"] if isinstance(message, ToolMessage)]
+        self.assertEqual([message.tool_call_id for message in tool_messages],
+                         [*"abc", *(item["id"] for batch in reads for item in batch.tool_calls)])
+        self.assertEqual(len({message.id for message in tool_messages}), 13)
+
+    async def test_concurrent_duplicates_share_work_while_distinct_calls_run(self):
+        second_started = asyncio.Event()
+        documents = self.search.return_value
+
+        async def search(query):
+            if query == "DNS":
+                await asyncio.wait_for(second_started.wait(), timeout=2)
+            else:
+                second_started.set()
+            return documents
+
+        self.search.side_effect = search
+        batch = AIMessage("", tool_calls=[
+            {"name": SEARCH, "args": {"consulta": query}, "id": identifier}
+            for query, identifier in [("DNS", "a"), ("dns", "b"), ("DNS en Windows", "c")]
+        ])
+        model = ScriptedModel(batch, AIMessage("Listo."))
+        _, events = await self.execute(model)
+        self.assertEqual(self.search.await_args_list, [mock_call("DNS"), mock_call("DNS en Windows")])
+        self.assertEqual([message.tool_call_id for message in model.inputs[-1][-3:]], list("abc"))
+        self.assertEqual([event.get("reutilizado_de") for event in events if event["evento"] == "resultado"],
+                         [None, "a", None])
+
+    async def test_errors_allow_same_query_to_retry_in_next_batch(self):
+        self.search.side_effect = [TimeoutError(), self.search.return_value]
+        batch = AIMessage("", tool_calls=[
+            {"name": SEARCH, "args": {"consulta": "DNS"}, "id": identifier}
+            for identifier in ["a", "b"]
+        ])
+        model = ScriptedModel(
+            batch, call(SEARCH, {"consulta": "DNS"}, "c"), AIMessage("Listo."),
+        )
+        _, events = await self.execute(model)
+        self.assertEqual(self.search.await_count, 2)
+        results = [event for event in events if event["evento"] == "resultado"]
+        self.assertEqual([result["estado"] for result in results], ["error", "error", "success"])
+        self.assertEqual([result["ejecucion"] for result in results], ["ejecutada", "reutilizada", "ejecutada"])
+
+    async def test_preserves_distinct_queries_with_same_candidates(self):
+        queries = ["DNS sobre HTTPS", "DNS sobre TLS", "archivo C:/Logs/DNS", "archivo C:/Logs/dns"]
+        model = ScriptedModel(
+            *(call(SEARCH, {"consulta": query}, str(i)) for i, query in enumerate(queries)),
+            AIMessage("Listo."),
+        )
+        await self.execute(model)
+        self.assertEqual(self.search.await_args_list, [mock_call(query) for query in queries])
+
+    async def test_dedup_isolated_between_turns_and_threads_after_sqlite_reopen(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "dedup.sqlite3"
+            for index, thread in enumerate(["a", "a", "b"]):
+                model = ScriptedModel(
+                    call(SEARCH, {"consulta": "DNS"}, f"{index}-original"),
+                    call(SEARCH, {"consulta": "DNS"}, f"{index}-duplicada"),
+                    AIMessage("Listo."),
+                )
+                async with aiosqlite.connect(path) as connection:
+                    saver = AsyncSqliteSaver(connection, serde=JsonPlusSerializer(allowed_msgpack_modules=()))
+                    graph = build_graph(model, self.tools, saver)
+                    state = await graph.ainvoke({"messages": [HumanMessage("DNS")]}, session_config(thread))
+                    results = [message for message in state["messages"] if isinstance(message, ToolMessage)]
+                    self.assertEqual(len(results), 4 if index == 1 else 2)
+                    self.assertNotIn("reutilizado_de", results[-2].additional_kwargs)
+                    self.assertEqual(results[-1].additional_kwargs["reutilizado_de"], f"{index}-original")
+            self.assertEqual(self.search.await_count, 3)
+
     async def test_trace_redacts_nested_secrets_and_omits_model_reasoning(self):
         trace = ExecutionTrace("a", "clave-local-ejemplo", ("clave-local-ejemplo",))
         trace.add("llamada", argumentos={"api_key": "privado", "consulta": "clave-local-ejemplo"})
@@ -235,3 +357,16 @@ class TestAgent(unittest.IsolatedAsyncioTestCase):
         self.assertNotIn("privado", result)
         self.assertNotIn("clave-local-ejemplo", result)
         self.assertNotIn("reasoning", result)
+
+    async def test_trace_records_prompt_hash_and_redacts_personal_paths_and_credentials(self):
+        trace = ExecutionTrace("a", "Ruta «C:\\Users\\Jane Doe\\Desktop\\prueba.txt»")
+        trace.add("resultado", resultado={
+            "ruta": "/home/persona/privado",
+            "detalle": "password='valor confidencial' usuario@ejemplo.com https://user:pass@demo.invalid",
+            "encabezado": "Authorization: Basic ZGVtbzpwYXNz",
+        })
+        data = json.dumps(trace.data)
+        for private in ("Jane Doe", "persona/privado", "valor confidencial", "usuario@ejemplo.com",
+                        "user:pass", "ZGVtbzpwYXNz"):
+            self.assertNotIn(private, data)
+        self.assertTrue(re.fullmatch(r"[0-9a-f]{64}", trace.data["prompt_sha256"]))

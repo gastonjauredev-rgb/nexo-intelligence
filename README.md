@@ -2,13 +2,15 @@
 
 **AI Engineering | Python 3.12 | Coderhouse**
 
-Nexo Intelligence es un proyecto de AI Engineering que reúne un cliente asíncrono para OpenAI y Anthropic, un pipeline de extracción técnica y un sistema RAG de soporte informático con almacenamiento vectorial local.
+Nexo Intelligence reúne un cliente LLM asíncrono, un pipeline de extracción técnica y recuperación de documentación de soporte. Su agente ReAct decide cuándo usar herramientas para buscar documentos y leer fragmentos, cita la evidencia consultada y conserva la conversación en SQLite mediante un `thread_id` que permite reanudarla entre ejecuciones.
 
-El proyecto está organizado en tres paquetes independientes:
+Paquetes del proyecto:
 
 - `nexo_llm`: cliente unificado para generación de respuestas y streaming.
 - `nexo_pipeline`: extracción estructurada de tecnologías, nivel de criticidad y resumen técnico.
 - `nexo_rag`: ingesta incremental, recuperación semántica y respuestas con referencias a la base de conocimiento.
+- `nexo_cloud_rag`: ingesta en Pinecone, recuperación híbrida con BM25 y evaluación.
+- `nexo_agent`: agente ReAct de soporte, herramientas documentales, memoria y trazas.
 
 **Repositorio:** https://github.com/gastonjaureguib-stack/nexo-llm
 
@@ -942,15 +944,18 @@ Con `--trace`, cada turno genera un JSON en `.nexo_agent/traces/`. Contiene `run
 
 ### Validación
 
+Pruebas locales con proveedores simulados:
+
 ```powershell
 python -m unittest discover -s tests -t . -p "test_*.py" -v
 python -m pytest -q
-python evaluate.py
 ```
 
 Las pruebas automatizadas del agente usan un modelo y un recuperador simulados. Prueban llamadas consecutivas, recuperación ante errores, resultados parciales, límites, reanudación con SQLite tras cerrar y reabrir la conexión, y aislamiento entre sesiones. Una ejecución real con OpenAI y Pinecone se verifica por separado mediante los IDs correlacionados de las operaciones que el propio modelo solicitó.
 
 El 30 de noviembre de 2026 aprobaron **127 casos** con `unittest` y **127 casos y 55 subtests** con pytest. Incluyen los 115 casos anteriores y 12 del agente. `pip check` no detectó conflictos. Se conserva la advertencia de deprecación de `langchain-community`.
+
+Validaciones externas con credenciales y posible consumo. Para evaluar la recuperación híbrida, ejecutá `python evaluate.py`. Para validar el agente con OpenAI y Pinecone, seguí los pasos de [regeneración de trazas públicas](#regeneración-de-trazas-públicas).
 
 #### Aceptación con OpenAI y Pinecone
 
@@ -971,7 +976,40 @@ La [traza pública de diagnóstico DNS](examples/agent_trace.json) es una copia 
 | Diagnóstico DNS | El modelo hizo una búsqueda y leyó `network.md`, fragmento 0. Describió la secuencia documentada, citó el origen y el índice, y aclaró que el fragmento no enumera comandos específicos. El turno terminó sin búsquedas ni lecturas repetidas. |
 | DNS sobre HTTPS (DoH) | Ante evidencia insuficiente, el modelo ejecutó tres búsquedas equivalentes que devolvieron los mismos cinco candidatos y leyó esos cinco fragmentos dos veces. El límite de 10 pasos interrumpió el ciclo y devolvió una respuesta controlada que pidió reformular o priorizar parte de la consulta. En esa ejecución el turno terminó sin una respuesta técnica sobre DoH. |
 
-Las instrucciones del prompt reducen el riesgo de atribuir información sin respaldo y orientan al modelo a reutilizar evidencia. Por sí solas no garantizan eliminar alucinaciones ni llamadas redundantes. Una mejora futura sería deduplicar las llamadas por turno.
+El agente ahora reutiliza búsquedas exitosas equivalentes y lecturas del mismo fragmento dentro de cada turno, incluidos duplicados del mismo lote. Para consultas en texto simple compara mayúsculas, espacios y composición Unicode sin alterar los términos ni su orden. Conserva la puntuación y las diferencias de escritura en consultas con sintaxis técnica. Cada llamada tiene su propio resultado y los fallos se pueden reintentar en el siguiente lote. El límite de pasos sigue aplicándose también a los pasos que reutilizan evidencia.
+
+#### Trazas reales con el prompt vigente
+
+Todas las trazas de esta ejecución comparten el mismo `prompt_sha256`. Las búsquedas y lecturas de DNS y DoH terminaron correctamente con la recuperación híbrida de OpenAI y Pinecone.
+
+| Caso | Evidencia |
+| --- | --- |
+| DNS | Una búsqueda y una lectura. La respuesta cita `network.md`, índice 0, y aclara que el fragmento no enumera comandos. [Traza](examples/trazas_pe5/dns.json) |
+| Memoria | Dos procesos distintos reutilizaron la misma base SQLite y el mismo `thread_id`. Los `run_id` son distintos y el segundo turno recuperó el nombre ficticio «Faro Violeta». [Primer turno](examples/trazas_pe5/memoria-1.json) · [Segundo turno](examples/trazas_pe5/memoria-2.json) |
+| Aislamiento | Con la misma base y otro `thread_id`, el agente indicó que no disponía del nombre. [Traza](examples/trazas_pe5/aislamiento.json) |
+| DoH | Una búsqueda y cinco lecturas. El agente citó los fragmentos consultados por archivo e índice y explicó que no cubren la configuración de DoH. El modelo no pidió llamadas duplicadas en esta ejecución. La reutilización se verifica en la prueba automatizada de regresión. [Traza](examples/trazas_pe5/doh.json) · [Prueba local](tests/test_agent.py#L242) |
+
+#### Regeneración de trazas públicas
+
+Estos comandos usan el proveedor real de OpenAI y, cuando el agente busca documentación, Pinecone. Ejecutalos desde la raíz una vez autorizado el consumo. Cada bloque de ejecución usa identificadores nuevos y una base dedicada bajo `.nexo_agent/`. Cada invocación cierra su conexión al terminar.
+
+```powershell
+$traceRun = [guid]::NewGuid().ToString('N')
+$traceDb = "trazas-pe5-$traceRun.sqlite3"
+$nexoPython = '.\.venv\Scripts\python.exe'
+
+& $nexoPython -B probar_agente.py --db $traceDb --thread-id "dns-$traceRun" --trace '¿Qué pasos documenta Nexo para diagnosticar la resolución DNS? Abrí el fragmento pertinente, indicá si enumera comandos y cerrá con una cita que incluya literalmente el archivo de origen y el índice del fragmento devueltos por la herramienta.'
+
+& $nexoPython -B probar_agente.py --db $traceDb --thread-id "memoria-$traceRun" --trace 'Recordá para este hilo el nombre ficticio Faro Violeta. Respondé solo con una confirmación.'
+& $nexoPython -B probar_agente.py --db $traceDb --thread-id "memoria-$traceRun" --trace '¿Qué nombre ficticio te pedí recordar? Si no hay un nombre previo en este hilo, indicá que no lo sabés.'
+& $nexoPython -B probar_agente.py --db $traceDb --thread-id "aislado-$traceRun" --trace '¿Qué nombre ficticio te pedí recordar? Si no hay un nombre previo en este hilo, indicá que no lo sabés.'
+
+& $nexoPython -B probar_agente.py --db $traceDb --thread-id "doh-$traceRun" --trace '¿Cómo se configura DNS sobre HTTPS (DoH) según Nexo? Buscá documentación y abrí con consultar_fragmento los candidatos pertinentes antes de responder. Si los fragmentos abiertos no cubren DoH, indicá ese límite. Para cada fragmento que cites, indicá literalmente el archivo de origen y el índice.'
+```
+
+El CLI indica la ruta de cada JSON. Comprobá que las trazas tengan el mismo `prompt_sha256`, que los dos turnos de memoria compartan `thread_id` y tengan distintos `run_id`, que el segundo recupere el nombre tras reabrir SQLite y que el hilo de control no lo recupere. En DNS, revisá que las citas estén respaldadas por los fragmentos. En DoH, correlacioná cada `llamada_id` con su resultado. Cuando haya duplicados, `ejecucion: reutilizada` y `reutilizado_de` identifican el resultado original. Si el modelo no pide duplicados en esa ejecución, la traza documenta el comportamiento real de ese turno y la prueba automatizada sigue ejerciendo el caso de repetición.
+
+Usá únicamente consultas ficticias y el corpus del proyecto para las trazas públicas. El trazador redacta credenciales conocidas, patrones de secretos, correos y rutas personales habituales. Revisá todos los campos antes de publicar porque el texto libre puede contener datos sensibles que esos patrones no cubren. Copiá a `examples/` solo los JSON revisados y mantené la base y los archivos originales en el directorio local.
 
 ## Autor
 
