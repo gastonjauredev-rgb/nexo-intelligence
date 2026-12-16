@@ -1,0 +1,309 @@
+{
+  "n": 5,
+  "simultaneous": 5,
+  "samples": [
+    {
+      "status": "DONE",
+      "queue_ms": 223.339,
+      "processing_ms": 6138.376,
+      "human_ms": 0.0,
+      "elapsed_ms": 6361.715,
+      "input_tokens": 43,
+      "output_tokens": 2,
+      "cached_tokens": 0,
+      "estimated_usd": 7.65e-06,
+      "mode": "gpt-4o-mini"
+    },
+    {
+      "status": "DONE",
+      "queue_ms": 238.267,
+      "processing_ms": 6074.439,
+      "human_ms": 0.0,
+      "elapsed_ms": 6312.706,
+      "input_tokens": 43,
+      "output_tokens": 2,
+      "cached_tokens": 0,
+      "estimated_usd": 7.65e-06,
+      "mode": "gpt-4o-mini"
+    },
+    {
+      "status": "DONE",
+      "queue_ms": 251.81,
+      "processing_ms": 6094.97,
+      "human_ms": 0.0,
+      "elapsed_ms": 6346.78,
+      "input_tokens": 43,
+      "output_tokens": 2,
+      "cached_tokens": 0,
+      "estimated_usd": 7.65e-06,
+      "mode": "gpt-4o-mini"
+    },
+    {
+      "status": "DONE",
+      "queue_ms": 322.573,
+      "processing_ms": 7082.971,
+      "human_ms": 108.31,
+      "elapsed_ms": 7513.854,
+      "input_tokens": 44,
+      "output_tokens": 2,
+      "cached_tokens": 0,
+      "estimated_usd": 7.8e-06,
+      "mode": "gpt-4o-mini"
+    },
+    {
+      "status": "REJECTED",
+      "queue_ms": 236.073,
+      "processing_ms": 7099.358,
+      "human_ms": 206.876,
+      "elapsed_ms": 7542.307,
+      "input_tokens": 43,
+      "output_tokens": 2,
+      "cached_tokens": 0,
+      "estimated_usd": 7.65e-06,
+      "mode": "gpt-4o-mini"
+    }
+  ],
+  "traces": [
+    {
+      "trace_id": "b009d6abb5089e51c8956b7629dfe2aa",
+      "count": 24,
+      "nodes": [
+        "ARQ.initial",
+        "BM25",
+        "Ensemble",
+        "OpenAI \u00b7 clasificaci\u00f3n",
+        "POST /tasks",
+        "Pinecone",
+        "Validation",
+        "analista",
+        "entrada",
+        "herramienta",
+        "investigador",
+        "orquestador",
+        "revision",
+        "sintesis",
+        "supervisor"
+      ],
+      "phoenix": {
+        "traceId": "b009d6abb5089e51c8956b7629dfe2aa",
+        "latencyMs": 6372.424,
+        "costSummary": {
+          "prompt": {
+            "tokens": 43.0,
+            "cost": 6.45e-06
+          },
+          "completion": {
+            "tokens": 2.0,
+            "cost": 1.2e-06
+          },
+          "total": {
+            "tokens": 45.0,
+            "cost": 7.65e-06
+          }
+        }
+      },
+      "restored_thread_sha256": "1dfab76adce31f6a2be7009481abefaed9bf13fe156db4ea7346233d9b4882b3",
+      "restored_checkpoint_sha256": "bfa0579083409d32d1b1b33b06e8c15d982659757dd0b0ca3ea3d3a064a083af",
+      "restored_messages": 2
+    },
+    {
+      "trace_id": "73a480fb77f5ce17e6f328bed2b4096d",
+      "count": 24,
+      "nodes": [
+        "ARQ.initial",
+        "BM25",
+        "Ensemble",
+        "OpenAI \u00b7 clasificaci\u00f3n",
+        "POST /tasks",
+        "Pinecone",
+        "Validation",
+        "analista",
+        "entrada",
+        "herramienta",
+        "investigador",
+        "orquestador",
+        "revision",
+        "sintesis",
+        "supervisor"
+      ],
+      "phoenix": {
+        "traceId": "73a480fb77f5ce17e6f328bed2b4096d",
+        "latencyMs": 6331.644,
+        "costSummary": {
+          "prompt": {
+            "tokens": 43.0,
+            "cost": 6.45e-06
+          },
+          "completion": {
+            "tokens": 2.0,
+            "cost": 1.2e-06
+          },
+          "total": {
+            "tokens": 45.0,
+            "cost": 7.65e-06
+          }
+        }
+      },
+      "restored_thread_sha256": "efcfa412ff59d9d268662eada8e96f1f0115ab27f6c214cbb27b626cad974b2e",
+      "restored_checkpoint_sha256": "50e4e8049039bc752799ec9c8a7cfc6ed25d3cb43c2bac15882243e5580fb212",
+      "restored_messages": 2
+    },
+    {
+      "trace_id": "3b761655330321194004962d17196020",
+      "count": 24,
+      "nodes": [
+        "ARQ.initial",
+        "BM25",
+        "Ensemble",
+        "OpenAI \u00b7 clasificaci\u00f3n",
+        "POST /tasks",
+        "Pinecone",
+        "Validation",
+        "analista",
+        "entrada",
+        "herramienta",
+        "investigador",
+        "orquestador",
+        "revision",
+        "sintesis",
+        "supervisor"
+      ],
+      "phoenix": {
+        "traceId": "3b761655330321194004962d17196020",
+        "latencyMs": 6366.094,
+        "costSummary": {
+          "prompt": {
+            "tokens": 43.0,
+            "cost": 6.45e-06
+          },
+          "completion": {
+            "tokens": 2.0,
+            "cost": 1.2e-06
+          },
+          "total": {
+            "tokens": 45.0,
+            "cost": 7.65e-06
+          }
+        }
+      },
+      "restored_thread_sha256": "04038e29a96b5dd7385a515833283d4c5c4db49c51724fcc2283594198042aac",
+      "restored_checkpoint_sha256": "35401091bea77cda27af7a3278a60b0e6d8a2a34f776e0c3131a92f0200c187a",
+      "restored_messages": 2
+    },
+    {
+      "trace_id": "4855f11e5694fe64365d96db5d7fd229",
+      "count": 41,
+      "nodes": [
+        "ARQ.initial",
+        "ARQ.resume",
+        "BM25",
+        "Ensemble",
+        "HITL.approve",
+        "HITL.interrupt",
+        "OpenAI \u00b7 clasificaci\u00f3n",
+        "POST /tasks",
+        "Pinecone",
+        "Validation",
+        "analista",
+        "entrada",
+        "herramienta",
+        "investigador",
+        "orquestador",
+        "revision",
+        "sintesis",
+        "supervisor"
+      ],
+      "phoenix": {
+        "traceId": "4855f11e5694fe64365d96db5d7fd229",
+        "latencyMs": 7524.565,
+        "costSummary": {
+          "prompt": {
+            "tokens": 44.0,
+            "cost": 6.5999999999999995e-06
+          },
+          "completion": {
+            "tokens": 2.0,
+            "cost": 1.2e-06
+          },
+          "total": {
+            "tokens": 46.0,
+            "cost": 7.8e-06
+          }
+        }
+      },
+      "restored_thread_sha256": "4908822b6f06585d4ebcc74865a3a966a5a40bce7463f552bdba430912c78e93",
+      "restored_checkpoint_sha256": "989fe43e8674f45cbd18551e1f1e414742b66b6b9c5b00a3357748cf8ca3fb36",
+      "restored_messages": 2
+    },
+    {
+      "trace_id": "c60ec2ee85900b8e7a4955a01bd7d42b",
+      "count": 37,
+      "nodes": [
+        "ARQ.initial",
+        "BM25",
+        "Ensemble",
+        "HITL.interrupt",
+        "HITL.reject",
+        "OpenAI \u00b7 clasificaci\u00f3n",
+        "POST /tasks",
+        "Pinecone",
+        "Validation",
+        "analista",
+        "entrada",
+        "herramienta",
+        "investigador",
+        "orquestador",
+        "revision",
+        "supervisor"
+      ],
+      "phoenix": {
+        "traceId": "c60ec2ee85900b8e7a4955a01bd7d42b",
+        "latencyMs": 7550.839,
+        "costSummary": {
+          "prompt": {
+            "tokens": 43.0,
+            "cost": 6.45e-06
+          },
+          "completion": {
+            "tokens": 2.0,
+            "cost": 1.2e-06
+          },
+          "total": {
+            "tokens": 45.0,
+            "cost": 7.65e-06
+          }
+        }
+      },
+      "restored_thread_sha256": "1a22e2a842ab4f380a0cf77bab6d6cf1328c145f024bcb75c95b512a045a055c",
+      "restored_checkpoint_sha256": "43c0232c7b006bb89eaf22f8ae6d8f84135acdde7a82f2b393843288279867d9",
+      "restored_messages": 1
+    }
+  ],
+  "date": "2026-12-16",
+  "elapsed_ms": {
+    "mean": 6815.472,
+    "p95": 7542.307
+  },
+  "processing_ms": {
+    "mean": 6498.023,
+    "p95": 7099.358
+  },
+  "queue_ms": {
+    "mean": 254.412,
+    "p95": 322.573
+  },
+  "human_ms": {
+    "mean": 63.037,
+    "p95": 206.876
+  },
+  "DONE": 0.8,
+  "REJECTED": 0.2,
+  "FAILED": 0.0,
+  "input_tokens": 216,
+  "output_tokens": 10,
+  "estimated_usd": 3.84e-05,
+  "health": {
+    "samples": 120,
+    "max_ms": 132.252
+  }
+}

@@ -136,11 +136,19 @@ El [verificador](scripts/verify_final.py) crea un proyecto Compose aislado, lanz
 
 ### Evidencias
 
+**Perfil híbrido con proveedores reales, 16 de diciembre de 2026.** El [dashboard de Phoenix](screenshots/final-hybrid-dashboard.png) muestra cinco trazas concurrentes sin errores y p95 de 7,55 s. Los [150 spans de la muestra, resumidos por traza](screenshots/final-hybrid.json) cubren cuatro cierres DONE y un rechazo. Se registraron 120 sondas HTTP de salud con un máximo de 132,252 ms. Los [intervalos de ARQ y recuperación](screenshots/final-hybrid-spans.json) acreditan cinco intentos iniciales solapados y siete consultas híbridas con BM25 y Pinecone en estado OK. Se verificó nuevamente la recuperación de los cinco hilos al reiniciar los servicios y recrear Redis sobre el mismo volumen.
+
+[Árbol de clasificación](screenshots/final-phoenix-external-llm.png) · [Aprobación y síntesis](screenshots/final-phoenix-external-approve.png) · [Rechazo](screenshots/final-phoenix-external-reject.png)
+
+La respuesta GraphQL de Phoenix se conserva en traces[].phoenix.costSummary del informe híbrido. Las cinco clasificaciones usaron 216 tokens de entrada y 10 de salida. Cuatro costaron USD 0,00000765 cada una y la aprobada USD 0,00000780. El total de USD 0,0000384 corresponde solo al clasificador. La medición no incluye los embeddings ni el servicio vectorial.
+
+**Perfil local y pruebas automatizadas**
+
 La [suite con Redis](screenshots/final-tests.json) registró 260 pruebas y 55 subpruebas sin fallos ni omisiones el 16 de diciembre de 2026. El JSON conserva los conteos por módulo del XML de pytest sin rutas privadas. Tres advertencias de obsolescencia corresponden a LangChain Community y ARQ.
 
 El [dashboard de Phoenix](screenshots/final-dashboard.png) incluye seis trazas correctas. Cinco corresponden a la muestra concurrente y la sexta comprueba que el worker puede atender otro pedido mientras dos tareas esperan aprobación. El p95 de esa vista es 1,98 s. Las cinco tareas del informe suman 141 spans, cuatro DONE y un REJECTED. Su p95 de estado es 2003,603 ms. Las 20 consultas concurrentes de salud tuvieron un máximo de 17,425 ms en este ensayo local.
 
-El verificador comprobó la igualdad de los cinco hilos y checkpoints tras el reinicio. El JSON conserva hashes de sus identificadores. Cuatro hilos recuperaron la consulta y la respuesta. El rechazado conservó solo la consulta. El ensayo del perfil híbrido en tests/test_final.py sustituye el recuperador semántico por un doble. La ejecución final local no contactó a Pinecone ni a OpenAI.
+El verificador comprobó la igualdad de los cinco hilos y checkpoints tras el reinicio. El JSON conserva hashes de sus identificadores. Cuatro hilos recuperaron la consulta y la respuesta. El rechazado conservó solo la consulta. La prueba unitaria en tests/test_final.py usa un doble semántico. El ensayo de integración con --hybrid se ejecutó por separado con los proveedores reales.
 
 - [Cinco análisis locales](screenshots/final-local.json) · [Phoenix con reanudación](screenshots/final-phoenix-approve.png) · [Phoenix con rechazo](screenshots/final-phoenix-reject.png). El perfil local no consume tokens de un proveedor.
 - [Corrida externa de referencia](PE7-external.json) · [Árbol y tokens](screenshots/phoenix-external-llm.png) · [Costos de Phoenix por traza](screenshots/phoenix-costs.json) · [Percentil de Phoenix](screenshots/phoenix-p95.png). Estos costos de clasificación pertenecen exclusivamente a esa corrida previa con BM25.
