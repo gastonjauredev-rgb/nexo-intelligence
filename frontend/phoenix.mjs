@@ -22,7 +22,8 @@ for (const trace of report.traces) {
   assert.equal(group.length, trace.count)
   assert.deepEqual([...new Set(group.map(s=>s.name))].sort(), trace.nodes)
 }
-const external = report.samples[0].mode === 'gpt-4o-mini'
+const prefix = process.env.NEXO_FINAL === '1' ? 'final-' : ''
+const external = report.samples[0].mode !== 'local'
 const browser = await chromium.launch()
 try {
   const page = await browser.newPage({viewport:{width:1540,height:1120}})
@@ -43,7 +44,7 @@ try {
     await decision.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}))
     await page.evaluate(()=>document.fonts.ready)
     await page.screenshot({
-      path:fileURLToPath(new URL('../screenshots/phoenix-'+(external?'external-':'')+action+'.png',import.meta.url)),
+      path:fileURLToPath(new URL('../screenshots/'+prefix+'phoenix-'+(external?'external-':'')+action+'.png',import.meta.url)),
       animations:'disabled'
     })
   }

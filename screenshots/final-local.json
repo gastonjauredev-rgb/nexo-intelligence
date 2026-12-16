@@ -1,0 +1,204 @@
+{
+  "n": 5,
+  "simultaneous": 5,
+  "samples": [
+    {
+      "status": "DONE",
+      "queue_ms": 97.2,
+      "processing_ms": 583.047,
+      "human_ms": 0.0,
+      "elapsed_ms": 680.247,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "cached_tokens": 0,
+      "estimated_usd": 0.0,
+      "mode": "local"
+    },
+    {
+      "status": "DONE",
+      "queue_ms": 140.157,
+      "processing_ms": 489.29,
+      "human_ms": 0.0,
+      "elapsed_ms": 629.447,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "cached_tokens": 0,
+      "estimated_usd": 0.0,
+      "mode": "local"
+    },
+    {
+      "status": "DONE",
+      "queue_ms": 197.426,
+      "processing_ms": 500.739,
+      "human_ms": 0.0,
+      "elapsed_ms": 698.165,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "cached_tokens": 0,
+      "estimated_usd": 0.0,
+      "mode": "local"
+    },
+    {
+      "status": "DONE",
+      "queue_ms": 656.178,
+      "processing_ms": 724.0,
+      "human_ms": 514.601,
+      "elapsed_ms": 1894.779,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "cached_tokens": 0,
+      "estimated_usd": 0.0,
+      "mode": "local"
+    },
+    {
+      "status": "REJECTED",
+      "queue_ms": 138.588,
+      "processing_ms": 594.806,
+      "human_ms": 1270.209,
+      "elapsed_ms": 2003.603,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "cached_tokens": 0,
+      "estimated_usd": 0.0,
+      "mode": "local"
+    }
+  ],
+  "traces": [
+    {
+      "trace_id": "bf5a50dc131cd01867786724e87f7e56",
+      "count": 31,
+      "nodes": [
+        "ARQ.initial",
+        "BM25",
+        "POST /tasks",
+        "Validation",
+        "analista",
+        "entrada",
+        "herramienta",
+        "investigador",
+        "orquestador",
+        "revision",
+        "sintesis",
+        "supervisor"
+      ],
+      "restored_thread_sha256": "5a373e008fb0983bf68f17e3d8193b464a703759db43e8364b4156877fd56be5",
+      "restored_checkpoint_sha256": "56015015ceb72a1b550da1f1945d5839e066e205e72bd6d51e7994f6fd75e75d",
+      "restored_messages": 2
+    },
+    {
+      "trace_id": "020444fc9461f129705dcb76949a1384",
+      "count": 21,
+      "nodes": [
+        "ARQ.initial",
+        "BM25",
+        "POST /tasks",
+        "Validation",
+        "analista",
+        "entrada",
+        "herramienta",
+        "investigador",
+        "orquestador",
+        "revision",
+        "sintesis",
+        "supervisor"
+      ],
+      "restored_thread_sha256": "78d6871c9cdde86b209c35d4e961e781bdc80aafbf5d669d1dfab4a900841d07",
+      "restored_checkpoint_sha256": "9281c1ee580e6feaffff7da9ca412280673363ab55e45bc47f489a67773e0d44",
+      "restored_messages": 2
+    },
+    {
+      "trace_id": "1830efec3f13cf19f42b7ce72febe540",
+      "count": 21,
+      "nodes": [
+        "ARQ.initial",
+        "BM25",
+        "POST /tasks",
+        "Validation",
+        "analista",
+        "entrada",
+        "herramienta",
+        "investigador",
+        "orquestador",
+        "revision",
+        "sintesis",
+        "supervisor"
+      ],
+      "restored_thread_sha256": "a02e15861d3cf4964e4372d27e5b09bd8df79be827898002f417e5e9dfe2eefd",
+      "restored_checkpoint_sha256": "85410caed3d8598697f3e0b19ff6d7435b082fc1cbd21b449192bc0cd1ccad5a",
+      "restored_messages": 2
+    },
+    {
+      "trace_id": "ef4404a5b63d8eee94524d649ea7b239",
+      "count": 36,
+      "nodes": [
+        "ARQ.initial",
+        "ARQ.resume",
+        "BM25",
+        "HITL.approve",
+        "HITL.interrupt",
+        "POST /tasks",
+        "Validation",
+        "analista",
+        "entrada",
+        "herramienta",
+        "investigador",
+        "orquestador",
+        "revision",
+        "sintesis",
+        "supervisor"
+      ],
+      "restored_thread_sha256": "89a48f82f3e6dd34045186d331e5648809c02c8fc8391b6cb01e51cc5d92c614",
+      "restored_checkpoint_sha256": "a22ceae1c72869875682bdd3de2ae65539f5da9dc69d24693ccbf2909664253a",
+      "restored_messages": 2
+    },
+    {
+      "trace_id": "5425595a18062f99f5377b25b600ec14",
+      "count": 32,
+      "nodes": [
+        "ARQ.initial",
+        "BM25",
+        "HITL.interrupt",
+        "HITL.reject",
+        "POST /tasks",
+        "Validation",
+        "analista",
+        "entrada",
+        "herramienta",
+        "investigador",
+        "orquestador",
+        "revision",
+        "supervisor"
+      ],
+      "restored_thread_sha256": "18312c909460dbf192cb2fe6453aafbd3033d63760e831096d7665a5a2dba609",
+      "restored_checkpoint_sha256": "bded8f0cb660ef51894ce934fd330c848500f75e3f749396a45f236cb42ca5b5",
+      "restored_messages": 1
+    }
+  ],
+  "date": "2026-12-16",
+  "elapsed_ms": {
+    "mean": 1181.248,
+    "p95": 2003.603
+  },
+  "processing_ms": {
+    "mean": 578.376,
+    "p95": 724.0
+  },
+  "queue_ms": {
+    "mean": 245.91,
+    "p95": 656.178
+  },
+  "human_ms": {
+    "mean": 356.962,
+    "p95": 1270.209
+  },
+  "DONE": 0.8,
+  "REJECTED": 0.2,
+  "FAILED": 0.0,
+  "input_tokens": 0,
+  "output_tokens": 0,
+  "estimated_usd": 0.0,
+  "health": {
+    "samples": 20,
+    "max_ms": 17.425
+  }
+}

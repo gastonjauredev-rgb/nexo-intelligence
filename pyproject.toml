@@ -5,9 +5,10 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "nexo-llm"
 version = "0.1.0"
-description = "Cliente LLM asíncrono unificado para OpenAI y Anthropic"
+description = "Nexo Intelligence: análisis de capacidad multiagente con revisión humana"
 requires-python = ">=3.12"
 dependencies = [
+    "httpx==0.28.1",
     "openai==3.45.0",
     "anthropic==2.4.0",
     "pydantic==2.14.2",
@@ -40,7 +41,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-dev = ["pytest==9.2.0", "httpx==0.28.1", "httpx2==2.16.0"]
+dev = ["pytest==9.2.0", "httpx2==2.16.0"]
 
 [tool.setuptools.packages.find]
 where = ["src"]

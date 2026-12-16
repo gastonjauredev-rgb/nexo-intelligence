@@ -46,9 +46,10 @@ class RAGSystem:
             client._openapi_config.retries = ExponentialRetry(attempts=1)
         async with client:
             description = await describe_ready_index(client, config.index_name)
+            embeddings = await asyncio.to_thread(crear_embeddings, **({"max_retries": 0} if supervised_retries else {}))
             async with PineconeVectorStore(
                 index=client.IndexAsyncio(host=description.host),
-                embedding=crear_embeddings(max_retries=0) if supervised_retries else crear_embeddings(),
+                embedding=embeddings,
                 namespace=config.namespace,
             ) as store:
                 yield cls(create_semantic_retriever(store, config), lexical)

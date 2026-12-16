@@ -1,6 +1,9 @@
 
+import asyncio
 import logging
 import os
+
+from nexo_rag.config import DEFAULT_CHAT_MODEL
 
 from dotenv import load_dotenv
 from langchain_core.callbacks import BaseCallbackHandler
@@ -70,7 +73,7 @@ def crear_cadena(modelo=None):
     if modelo is None:
         load_dotenv()
         modelo = ChatOpenAI(
-            model=os.getenv("OPENAI_MODEL", "").strip() or "gpt-4o-mini",
+            model=os.getenv("OPENAI_MODEL", "").strip() or DEFAULT_CHAT_MODEL,
             temperature=0,
             max_tokens=1000,
             max_retries=0,
@@ -98,7 +101,8 @@ async def process_text(text: str) -> ExtraccionTecnica:
     try:
         if not isinstance(text, str) or not text.strip():
             raise ValueError("El texto técnico no puede estar vacío")
-        return await crear_cadena().ainvoke({"texto": text})
+        chain = await asyncio.to_thread(crear_cadena)
+        return await chain.ainvoke({"texto": text})
     except Exception as error:
         logger.error("Fallo definitivo de extracción: %s", type(error).__name__)
         raise

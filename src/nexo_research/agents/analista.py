@@ -1,10 +1,16 @@
 ﻿from math import isfinite
 
 from langchain_core.tools import tool
+from pydantic import BaseModel, Field, FiniteFloat
 
 from nexo_cloud_rag.retriever import normalize_terms
 
 from ..state import Projection, Source, StorageData, WindowAssessment
+
+
+class ProjectionResult(BaseModel):
+    agotamiento_dias: FiniteFloat | None = Field(ge=0)
+    faltante_gb: FiniteFloat = Field(ge=0)
 
 
 @tool(args_schema=StorageData)
@@ -20,7 +26,7 @@ def proyectar_espacio(
     faltante = max(0.0, crecimiento_gb_dia * intervencion_dias - libres_gb)
     if not isfinite(faltante) or (dias is not None and not isfinite(dias)):
         return None
-    return {"agotamiento_dias": dias, "faltante_gb": faltante}
+    return ProjectionResult(agotamiento_dias=dias, faltante_gb=faltante).model_dump()
 
 
 def analyze(data: StorageData, correction: str | None) -> Projection | None:

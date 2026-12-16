@@ -1,5 +1,16 @@
 *
 !requirements.txt
+!.env.example
+!frontend/
+!frontend/package*.json
+!frontend/src.jsx
+!frontend/style.css
+!frontend/index.html
+!frontend/vite.config.js
+frontend/node_modules/
+frontend/dist/
+frontend/test-results/
+frontend/playwright-report/
 !data/
 !data/**
 !src/

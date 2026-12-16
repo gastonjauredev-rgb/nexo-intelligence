@@ -5,10 +5,11 @@ from pathlib import Path
 
 from dotenv import load_dotenv
 
+from nexo_rag.config import EMBEDDING_MODEL
+
 ENV_FILE = Path(__file__).resolve().parents[2] / ".env"
 DIMENSION = 1536
 METRIC = "cosine"
-EMBEDDING_MODEL = "text-embedding-3-small"
 CLOUD = "aws"
 REGION = "us-east-1"
 INDEX_NAME_PATTERN = re.compile(r"[a-z0-9](?:[a-z0-9-]{0,43}[a-z0-9])?")

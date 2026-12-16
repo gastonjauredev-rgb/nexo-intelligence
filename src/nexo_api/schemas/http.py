@@ -38,3 +38,22 @@ class PublicTask(BaseModel):
 
 class ErrorResponse(BaseModel):
     detail: str
+
+
+class TaskMetrics(BaseModel):
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
+    job_id: UUID
+    status: Status
+    queue_ms: float = Field(ge=0)
+    processing_ms: float = Field(ge=0)
+    human_ms: float = Field(ge=0)
+    elapsed_ms: float = Field(ge=0)
+    input_tokens: int | None = Field(ge=0)
+    output_tokens: int | None = Field(ge=0)
+    cached_tokens: int | None = Field(ge=0)
+    estimated_usd: float | None = Field(ge=0)
+    mode: str = Field(min_length=1)
+
+
+class Health(BaseModel):
+    status: Literal["ok", "ready"]

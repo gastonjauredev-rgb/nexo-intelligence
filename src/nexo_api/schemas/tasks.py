@@ -102,11 +102,16 @@ class Decision(ApprovalRequest):
 
 
 class Inference(Record):
-    model: Literal["gpt-4o-mini"]
+    model: str = Field(min_length=1, max_length=120)
     input_tokens: int = Field(ge=0, strict=True)
     cached_tokens: int = Field(ge=0, strict=True)
     output_tokens: int = Field(ge=0, strict=True)
     focus: Literal["capacidad", "plazo", "mitigacion", "invalido"]
+
+    # Conservar la tarifa de la ejecución aunque cambie la configuración posterior.
+    input_rate: FiniteFloat = Field(default=0.15, ge=0)
+    cache_rate: FiniteFloat = Field(default=0.075, ge=0)
+    output_rate: FiniteFloat = Field(default=0.60, ge=0)
 
     @model_validator(mode="after")
     def validate_usage(self):
@@ -116,7 +121,8 @@ class Inference(Record):
 
     @property
     def usd(self):
-        return (150 * self.input_tokens - 75 * self.cached_tokens + 600 * self.output_tokens) / 1e9
+        return ((self.input_tokens - self.cached_tokens) * self.input_rate
+                + self.cached_tokens * self.cache_rate + self.output_tokens * self.output_rate) / 1e6
 
 
 class Task(Record):

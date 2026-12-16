@@ -1,0 +1,38 @@
+{
+  "python": "3.12.10",
+  "pytest": 260,
+  "subtests": 55,
+  "junit": {
+    "tests": "315",
+    "errors": "0",
+    "failures": "0",
+    "skipped": "0",
+    "time": "184.364",
+    "timestamp": "2026-12-16T12:34:26.549317-03:00"
+  },
+  "testcases_by_module_without_subtests": {
+    "test_agent": 19,
+    "test_anthropic": 7,
+    "test_api_tasks": 17,
+    "test_clients": 7,
+    "test_cloud_ingestion": 10,
+    "test_cloud_rag": 10,
+    "test_evaluation": 11,
+    "test_final": 3,
+    "test_hitl": 11,
+    "test_hybrid_retriever": 10,
+    "test_inference": 3,
+    "test_manager": 5,
+    "test_pipeline": 14,
+    "test_production": 3,
+    "test_rag": 26,
+    "test_redis_checkpoints": 10,
+    "test_research_collaboration": 10,
+    "test_research_graph": 6,
+    "test_research_recovery": 27,
+    "test_research_validation": 6,
+    "test_schemas": 15,
+    "test_task_persistence": 24,
+    "test_worker": 6
+  }
+}

@@ -1,4 +1,5 @@
 import os
+
 from secrets import compare_digest
 from typing import Annotated
 from uuid import UUID
@@ -6,7 +7,9 @@ from uuid import UUID
 from fastapi import APIRouter, Body, Header, HTTPException, Request, Response, Security
 from fastapi.security import HTTPBearer
 
-from ..schemas.http import AcceptedTask, DecisionReceipt, ErrorResponse, PublicTask, TaskRequest
+from nexo_rag.config import DEFAULT_CHAT_MODEL
+
+from ..schemas.http import AcceptedTask, TaskMetrics, DecisionReceipt, ErrorResponse, PublicTask, TaskRequest
 from ..schemas.tasks import ApprovalRequest, Status
 from ..services.task_service import TaskService
 from ..telemetry import session_id, span
@@ -49,7 +52,7 @@ async def get_task(id: UUID, request: Request) -> PublicTask:
 
 
 @router.post("/metrics")
-async def metrics(request: Request, ids: Annotated[list[UUID], Body(min_length=1, max_length=100)]):
+async def metrics(request: Request, ids: Annotated[list[UUID], Body(min_length=1, max_length=100)]) -> list[TaskMetrics]:
     """Consultar solo tareas conocidas por el cliente, sin enumerar el repositorio."""
     rows = []
     for key in dict.fromkeys(ids):
@@ -62,7 +65,7 @@ async def metrics(request: Request, ids: Annotated[list[UUID], Body(min_length=1
             "output_tokens": task.usage.output_tokens if task.usage else None if task.external else 0,
             "cached_tokens": task.usage.cached_tokens if task.usage else None if task.external else 0,
             "estimated_usd": task.usage.usd if task.usage else None if task.external else 0,
-            "mode": "gpt-4o-mini" if task.external else "local",
+            "mode": (task.usage.model if task.usage else DEFAULT_CHAT_MODEL) if task.external else "local",
         })
     return rows
 

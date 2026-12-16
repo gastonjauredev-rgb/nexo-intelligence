@@ -84,7 +84,11 @@ class GraphSpans(BaseCallbackHandler):
         self.start(run_id, parent_run_id, "herramienta", "TOOL")
 
     def on_retriever_start(self, serialized, query, *, run_id, parent_run_id=None, **kwargs):
-        self.start(run_id, parent_run_id, "BM25", "RETRIEVER")
+        tags = kwargs.get("tags") or []
+        name = "Pinecone" if "pinecone-semantico" in tags else "BM25"
+        if "ensemble-hibrido" in tags and "bm25-lexico" not in tags and name != "Pinecone":
+            name = "Ensemble"
+        self.start(run_id, parent_run_id, name, "RETRIEVER")
 
     def on_llm_start(self, serialized, prompts, *, run_id, parent_run_id=None, **kwargs):
         self.start(run_id, parent_run_id, "modelo", "LLM")

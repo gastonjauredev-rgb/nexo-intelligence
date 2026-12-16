@@ -1,5 +1,6 @@
-"""Orquestador con corpus local y expansión opcional de consulta."""
+"""Orquestador de capacidad con recuperación local o híbrida."""
 import asyncio
+import os
 from contextlib import asynccontextmanager
 
 from langchain_core.messages import AIMessage, HumanMessage
@@ -28,21 +29,24 @@ async def select_passage(topic, correction, passages):
     return next((i for i, source in enumerate(passages) if criterion(source)), None)
 
 
-def build_local_graph(saver: ResearchSaver):
+def build_local_graph(saver: ResearchSaver, hybrid=None):
     _, _, corpus = prepare_corpus()
-    retriever = create_lexical_retriever(corpus)
+    retriever = None if hybrid is not None else create_lexical_retriever(corpus)
 
     async def search(query):
         expansion = EXPANSIONS.get(focus.get())
-        return await retriever.ainvoke(f"{query} {expansion}" if expansion else query)
+        text = f"{query} {expansion}" if expansion else query
+        if hybrid is not None:
+            return await hybrid.retrieve(text)
+        return await retriever.ainvoke(text)
 
     return build_persistent_graph(search, corpus, select_passage, saver)
 
 
 class Runtime:
-    def __init__(self, saver: ResearchSaver):
+    def __init__(self, saver: ResearchSaver, hybrid=None):
         self.saver = saver
-        self.graph = build_local_graph(saver)
+        self.graph = build_local_graph(saver, hybrid)
 
     async def close_rejected(self, task: Task):
         if task.status != Status.REJECTED or not task.decision or task.decision.approved:
@@ -141,4 +145,12 @@ class Runtime:
 @asynccontextmanager
 async def open_runtime(redis: RedisSettings):
     async with open_saver(redis) as saver:
-        yield await asyncio.to_thread(Runtime, saver)
+        if os.getenv("NEXO_HYBRID") == "1":
+            from nexo_cloud_rag.config import load_config
+            from nexo_cloud_rag.rag_system import RAGSystem
+
+            config = await asyncio.to_thread(load_config)
+            async with RAGSystem.open(config, supervised_retries=True) as hybrid:
+                yield await asyncio.to_thread(Runtime, saver, hybrid)
+        else:
+            yield await asyncio.to_thread(Runtime, saver)

@@ -143,7 +143,7 @@ async def _sync(index, namespace, records, embeddings):
 
     pending = dict(updates)
     if generate:
-        model = embeddings if embeddings is not None else crear_embeddings()
+        model = embeddings if embeddings is not None else await asyncio.to_thread(crear_embeddings)
         for batch in batched(generate, BATCH_SIZE):
             values = await model.aembed_documents([records[identifier]["text"] for identifier in batch])
             if len(values) != len(batch) or any(len(vector) != DIMENSION for vector in values):

@@ -1,11 +1,11 @@
 import asyncio
 import re
 from collections.abc import Awaitable, Callable, Mapping
-from typing import Annotated
+from typing import Annotated, Literal
 
 from langchain_core.documents import Document
 from langchain_core.tools import BaseTool, ToolException, tool
-from pydantic import StringConstraints
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 
 from nexo_cloud_rag.ingestion import Metadata
 
@@ -15,6 +15,28 @@ FragmentId = Annotated[str, StringConstraints(pattern=r"^[0-9a-f]{64}$")]
 PREVIEW_LENGTH = 180
 FRAGMENT_LENGTH = 6000
 HEADINGS = re.compile(r"^#{1,6}[ \t]+([^\n]+)", re.MULTILINE)
+
+
+class Reference(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+    id: FragmentId
+    origen: str = Field(min_length=1)
+    indice: int = Field(ge=0)
+
+
+class Match(Reference):
+    secciones: list[str] = Field(max_length=8)
+    extracto: str = Field(max_length=PREVIEW_LENGTH)
+
+
+class SearchResult(BaseModel):
+    estado: Literal["ok", "sin_resultados"]
+    resultados: list[Match] = Field(max_length=5)
+
+
+class Fragment(Reference):
+    estado: Literal["ok", "parcial"]
+    texto: str = Field(max_length=FRAGMENT_LENGTH)
 
 
 def build_tools(search: Search, corpus: Mapping[str, Metadata]) -> list[BaseTool]:
@@ -41,7 +63,7 @@ def build_tools(search: Search, corpus: Mapping[str, Metadata]) -> list[BaseTool
                     "secciones": [title[:100] for title in HEADINGS.findall(content)[:8]],
                     "extracto": content[:PREVIEW_LENGTH],
                 })
-        return {"estado": "ok" if results else "sin_resultados", "resultados": results}
+        return SearchResult(estado="ok" if results else "sin_resultados", resultados=results).model_dump()
 
     @tool
     async def consultar_fragmento(fragmento_id: FragmentId) -> dict:
@@ -54,13 +76,13 @@ def build_tools(search: Search, corpus: Mapping[str, Metadata]) -> list[BaseTool
         if record is None:
             raise ToolException("Fragmento no encontrado. Busca una referencia vigente.")
         content = str(record["text"])
-        return {
+        return Fragment.model_validate({
             "estado": "parcial" if len(content) > FRAGMENT_LENGTH else "ok",
             "id": fragmento_id,
             "origen": record["origen"],
             "indice": record["indice"],
             "texto": content[:FRAGMENT_LENGTH],
-        }
+        }).model_dump()
 
     return [buscar_documentacion, consultar_fragmento]
 

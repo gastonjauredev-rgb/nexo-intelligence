@@ -42,6 +42,10 @@ def url(service, port):
     return "http://" + address
 
 
+async def async_url(service, port):
+    return await asyncio.to_thread(url, service, port)
+
+
 async def wait(client, key, states):
     async with asyncio.timeout(60):
         while True:
@@ -52,7 +56,7 @@ async def wait(client, key, states):
             await asyncio.sleep(.1)
 
 
-async def run(api, phoenix):
+async def run(api, phoenix, *, sample_only=False):
     async with httpx.AsyncClient(base_url=api, timeout=30, trust_env=False) as client:
         assert (await client.get("/docs")).is_success and (await client.get("/ready")).is_success
 
@@ -159,12 +163,12 @@ async def run(api, phoenix):
         for field in ("input_tokens", "output_tokens", "estimated_usd"):
             report[field] = sum(r[field] for r in metrics)
         report["health"] = {"samples": len(probes), "max_ms": round(max(probes), 3)}
-        if EXTERNAL:
+        if EXTERNAL or sample_only:
             return report, ids
-        compose("stop", "phoenix")
+        await asyncio.to_thread(compose, "stop", "phoenix")
         await wait(client, await create(2), {"DONE"})
-        compose("up", "--wait", "-d", "phoenix")
-        phoenix = url("phoenix", 6006)
+        await asyncio.to_thread(compose, "up", "--wait", "-d", "phoenix")
+        phoenix = await async_url("phoenix", 6006)
         after = await create(0)
         await wait(client, after, {"DONE"})
         async with httpx.AsyncClient(base_url=phoenix, trust_env=False) as px:

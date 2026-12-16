@@ -2,7 +2,17 @@ services:
   api:
     environment:
       NEXO_EXTERNAL: "1"
+      OPENAI_MODEL: ${OPENAI_MODEL:-}
       NEXO_INFERENCE_TOKEN: ${NEXO_INFERENCE_TOKEN:?Se requiere autorización de inferencia}
   worker:
     environment:
+      OPENAI_MODEL: ${OPENAI_MODEL:-}
+      NEXO_INPUT_RATE: ${NEXO_INPUT_RATE:-0.15}
+      NEXO_CACHE_RATE: ${NEXO_CACHE_RATE:-0.075}
+      NEXO_OUTPUT_RATE: ${NEXO_OUTPUT_RATE:-0.60}
+      EMBEDDING_MODEL: ${EMBEDDING_MODEL:-}
+      NEXO_HYBRID: ${NEXO_HYBRID:-0}
+      INDEX_NAME: ${INDEX_NAME:-}
+      PINECONE_NAMESPACE: ${PINECONE_NAMESPACE:-}
+      PINECONE_API_KEY: ${PINECONE_API_KEY:-}
       OPENAI_API_KEY: ${OPENAI_API_KEY:?Se requiere la clave del proveedor}

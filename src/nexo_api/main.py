@@ -16,7 +16,7 @@ from .telemetry import tracer
 from .core.config import ApprovalSettings, RedisSettings
 from .hitl import ReviewConflict
 from .core.redis import RedisUnavailable, open_redis, redis_errors
-from .schemas.http import ErrorResponse
+from .schemas.http import ErrorResponse, Health
 from .services.arq_queue import ArqQueue, open_arq
 from .services.queue import QueueUnavailable, TaskQueue, Unconfirmed
 from .services.repository import TaskConflict, TaskNotFound, TaskRepository
@@ -25,7 +25,7 @@ from .services.task_service import TaskService
 
 def error_handler(code: int, detail: str):
     async def respond(request: Request, exc: Exception) -> JSONResponse:
-        return JSONResponse(status_code=code, content={"detail": detail})
+        return JSONResponse(status_code=code, content=ErrorResponse(detail=detail).model_dump())
 
     return respond
 
@@ -37,7 +37,7 @@ class DefaultQueue(Enum):
 async def unconfirmed(request: Request, exc: Unconfirmed) -> JSONResponse:
     return JSONResponse(
         status_code=503, headers={"Location": f"/tasks/{exc.job_id}"},
-        content={"detail": "Encolado sin confirmar. Consultá la tarea antes de reenviar."},
+        content=ErrorResponse(detail="Encolado sin confirmar. Consultá la tarea antes de reenviar.").model_dump(),
     )
 
 
@@ -99,11 +99,11 @@ def create_app(
         app.mount("/ui", StaticFiles(directory=dist, html=True), name="ui")
 
     @app.get("/health", tags=["Servicio"])
-    async def health() -> dict[str, str]:
-        return {"status": "ok"}
+    async def health() -> Health:
+        return Health(status="ok")
 
     @app.get("/ready", tags=["Servicio"], responses={503: {"model": ErrorResponse}})
-    async def ready(request: Request) -> dict[str, str]:
+    async def ready(request: Request) -> Health:
         """Comprueba persistencia y aceptación de trabajos, incluso con el consumidor detenido."""
         with redis_errors():
             if not await request.app.state.redis.ping():
@@ -113,7 +113,7 @@ def create_app(
             raise QueueUnavailable()
         if isinstance(adapter, ArqQueue):
             await adapter.ready()
-        return {"status": "ready"}
+        return Health(status="ready")
 
     return app
 
