@@ -11,7 +11,7 @@ POLL_INTERVAL = 2
 
 
 class IncompatibleIndexError(ValueError):
-    pass
+    retryable = False
 
 
 def _validate_index(index: IndexModel) -> None:
@@ -75,5 +75,7 @@ async def describe_ready_index(client: PineconeAsyncio, name: str) -> IndexModel
         index = await client.describe_index(name)
         _validate_index(index)
         if not index.status.ready:
-            raise IncompatibleIndexError("El índice de Pinecone todavía no está listo.")
+            error = IncompatibleIndexError("El índice de Pinecone todavía no está listo.")
+            error.retryable = True
+            raise error
         return index

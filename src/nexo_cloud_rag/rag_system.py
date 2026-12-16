@@ -35,15 +35,20 @@ class RAGSystem:
     @classmethod
     @asynccontextmanager
     async def open(
-        cls, config: PineconeConfig, directory: Path = DATA_DIRECTORY
+        cls, config: PineconeConfig, directory: Path = DATA_DIRECTORY, *, supervised_retries: bool = False,
     ) -> AsyncIterator["RAGSystem"]:
         _, _, records = await asyncio.to_thread(prepare_corpus, directory)
         lexical = await asyncio.to_thread(create_lexical_retriever, records)
-        async with PineconeAsyncio(api_key=config.api_key) as client:
+        client = PineconeAsyncio(api_key=config.api_key)
+        if supervised_retries:
+            from aiohttp_retry import ExponentialRetry
+
+            client._openapi_config.retries = ExponentialRetry(attempts=1)
+        async with client:
             description = await describe_ready_index(client, config.index_name)
             async with PineconeVectorStore(
                 index=client.IndexAsyncio(host=description.host),
-                embedding=crear_embeddings(),
+                embedding=crear_embeddings(max_retries=0) if supervised_retries else crear_embeddings(),
                 namespace=config.namespace,
             ) as store:
                 yield cls(create_semantic_retriever(store, config), lexical)

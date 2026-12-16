@@ -11,6 +11,7 @@ Paquetes del proyecto:
 - `nexo_rag`: ingesta incremental, recuperación semántica y respuestas con referencias a la base de conocimiento.
 - `nexo_cloud_rag`: ingesta en Pinecone, recuperación híbrida con BM25 y evaluación.
 - `nexo_agent`: agente ReAct de soporte, herramientas documentales, memoria y trazas.
+- `nexo_research`: prototipo de orquestación de investigación y análisis de almacenamiento.
 
 **Repositorio:** https://github.com/gastonjaureguib-stack/nexo-llm
 
@@ -1010,6 +1011,88 @@ $nexoPython = '.\.venv\Scripts\python.exe'
 El CLI indica la ruta de cada JSON. Comprobá que las trazas tengan el mismo `prompt_sha256`, que los dos turnos de memoria compartan `thread_id` y tengan distintos `run_id`, que el segundo recupere el nombre tras reabrir SQLite y que el hilo de control no lo recupere. En DNS, revisá que las citas estén respaldadas por los fragmentos. En DoH, correlacioná cada `llamada_id` con su resultado. Cuando haya duplicados, `ejecucion: reutilizada` y `reutilizado_de` identifican el resultado original. Si el modelo no pide duplicados en esa ejecución, la traza documenta el comportamiento real de ese turno y la prueba automatizada sigue ejerciendo el caso de repetición.
 
 Usá únicamente consultas ficticias y el corpus del proyecto para las trazas públicas. El trazador redacta credenciales conocidas, patrones de secretos, correos y rutas personales habituales. Revisá todos los campos antes de publicar porque el texto libre puede contener datos sensibles que esos patrones no cubren. Copiá a `examples/` solo los JSON revisados y mantené la base y los archivos originales en el directorio local.
+
+## 16. Pre-entrega 6 — Orquestador de investigación y análisis
+
+### Objetivo
+
+Investigar recomendaciones documentadas sobre almacenamiento y analizar si una ventana de intervención es compatible con el agotamiento proyectado. La respuesta final atribuye por separado la evidencia del corpus y el cálculo basado en los GB libres, el crecimiento diario y el plazo aportados por el usuario.
+
+### Arquitectura y herramientas
+
+```mermaid
+flowchart TD
+    I([Inicio]) --> E[Validación de entrada]
+    E --> S[Supervisor]
+    S -->|Buscar, refinar o verificar mitigación| R[Investigador]
+    S -->|Calcular o aplicar evidencia aceptada| A[Analista]
+    R --> V[Validation]
+    A --> V
+    V -->|Aceptación o rechazo con motivo| S
+    S -->|Cierre completo, parcial o entrada inválida| T[Síntesis]
+    T --> F([Fin])
+```
+
+El Supervisor centraliza la decisión de delegar, refinar o cerrar. Cada especialista devuelve una contribución a `Validation` antes de que el Supervisor vuelva a decidir. La topología jerárquica evita que los especialistas deban conocer el historial completo o autorizar el resultado del otro.
+
+| Componente | Responsabilidad y herramientas |
+| --- | --- |
+| Supervisor | Examina contribuciones aceptadas, fallos y presupuesto. Enruta mediante aristas condicionales y un retorno tipado con `Literal`. |
+| Investigador | Recibe tema y corrección. Usa `buscar_documentacion` y `consultar_fragmento` para obtener evidencia con ID, archivo, índice y cita textual. |
+| Analista | Usa `proyectar_espacio` con los datos del usuario y crecimiento constante. Si hay evidencia aceptada, recibe una sola cita pertinente y registra cómo respalda la evaluación del plazo. |
+| `Validation` | Verifica procedencia, coincidencia textual y pertinencia de la cita. Comprueba la proyección contra los datos de entrada y el vínculo entre el análisis y la contribución documental aceptada. |
+| Síntesis | Presenta resultados aceptados y explicita la evidencia ausente, los fallos pendientes o los conflictos que siguen abiertos. |
+
+`ResearchState` extiende `MessagesState` y conserva las delegaciones, contribuciones por especialista, validaciones, fallos y conflicto. Las validaciones y el análisis se vinculan a sus contribuciones por índice. Si la fuente llega después del cálculo, el Analista reutiliza la proyección previamente validada. El estado pertenece a una invocación del grafo.
+
+### Conflictos, refinamiento y cierre
+
+Hay un conflicto de plazo si el agotamiento ocurre antes de la intervención o al llegar a ella. Cuando la evidencia aceptada respalda el contraste de plazos, el Supervisor puede pedir al Investigador una medida de mitigación documentada. La síntesis conserva el conflicto abierto mientras la fuente no permita verificar capacidad recuperable y plazo. Un pedido de mínimo exacto en GB requiere una cita que establezca esa cifra. El refinamiento conserva ese mismo objetivo.
+
+La demo usa tres delegaciones por defecto y cuatro en el modo `refinar`. Cada intento ocupa una delegación. El paso de recursión del grafo también está limitado. El flujo termina con resultados suficientes, cuando no queda un refinamiento aplicable o al agotar el presupuesto. Las entradas inválidas se rechazan antes de delegar.
+
+Los timeouts, problemas transitorios de conexión e indisponibilidad permiten un reintento supervisado por tarea fallida, si queda presupuesto. Una salida vacía o rechazada permite una corrección pertinente. La búsqueda de mitigación se repite únicamente tras un fallo técnico recuperable. Los fallos permanentes de autenticación, configuración o cuota cierran la tarea. El Supervisor puede conservar el resultado del otro especialista. La salida muestra motivos controlados sin el texto de las excepciones del proveedor.
+
+### Instalación y ejecución
+
+Usá Python 3.12 y ejecutá desde la raíz. El ejemplo de instalación está escrito para PowerShell.
+
+```powershell
+py -3.12 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -e ".[dev]"
+python -m nexo_research.demo --modo favorable
+python -m nexo_research.demo --modo conflicto
+python -m nexo_research.demo --modo refinar
+python -m nexo_research.demo --modo limite
+python -m pytest -q
+```
+
+| Modalidad | Componentes |
+| --- | --- |
+| Local | Usa el corpus de Nexo, BM25 y selección determinista. `refinar` y `limite` simulan la ausencia de una cita seleccionada en ciertos intentos. El grafo, las herramientas y el cálculo se ejecutan localmente. |
+| Real | `RAGSystem.retrieve` combina Pinecone y BM25. OpenAI genera embeddings para buscar y selecciona un pasaje de respuesta estructurada cuando hay candidatos pertinentes. |
+| Tests | Incluyen recuperadores, selectores y proveedores simulados para comprobar integraciones y fallos sin llamadas externas. |
+
+El Supervisor, el enrutamiento, `Validation`, la proyección y la síntesis son deterministas en ambas modalidades. El modo local se ejecuta sin claves. La primera carga del tokenizador puede requerir sus archivos de codificación en caché.
+
+El modo real requiere un índice existente cargado según la [sección 14](#14-pre-entrega-4--instalación-réplica-y-evaluación) y puede consumir cuota. Configurá `OPENAI_API_KEY`, `PINECONE_API_KEY`, `INDEX_NAME` y `PINECONE_NAMESPACE` en `.env`. `OPENAI_MODEL` es opcional. Ejecutá `python -m nexo_research.demo --modo real`. PE6 configura un intento por solicitud de los SDK y una espera máxima de 65 segundos por delegación de investigación.
+
+### Notebook y evidencias reales
+
+El [notebook de delegación multiagente](examples/preentrega_6.ipynb) muestra cuatro escenarios locales con los nodos recorridos, las decisiones, las contribuciones, las validaciones y la síntesis. Seleccioná un kernel del entorno donde instalaste el proyecto. Puede abrirse desde la raíz o desde `examples/`. Las salidas guardadas permiten revisar la demostración directamente en GitHub.
+
+| Evidencia real | Resultado |
+| --- | --- |
+| [Favorable](examples/trazas_pe6/favorable.json) | 45 GB libres al día 5. |
+| [Conflicto](examples/trazas_pe6/conflicto.json) | Agotamiento al día 8, déficit de 30 GB al día 10 y mitigación documentada sin capacidad ni plazo verificados. |
+| [Sin evidencia, ejecución final](examples/trazas_pe6/sin_evidencia_final.json) | La búsqueda se refinó para pedir una cita que estableciera el mínimo en GB. Al faltar esa evidencia, el flujo conservó los 45 GB proyectados al día 5 y cerró sin recomendar un umbral. |
+| [Sin evidencia, revalidación histórica](examples/trazas_pe6/sin_evidencia_validada.json) | Cálculo verificado y abstención documental con la instrucción genérica de refinamiento anterior a la etapa 5. |
+| [Sin evidencia, diagnóstico anterior a la corrección](examples/trazas_pe6/sin_evidencia.json) | Una cita auténtica sobre diagnóstico de almacenamiento no respaldó el mínimo exacto solicitado. Se conserva para documentar el problema histórico. |
+
+### Limitaciones
+
+La proyección supone una tasa constante. La validación documental está acotada al vocabulario y los criterios del corpus de almacenamiento. Una medida de mitigación solo puede darse por suficiente si hay evidencia sobre capacidad recuperable y plazo. La PE6 conserva el contexto durante la ejecución del grafo, sin persistencia entre sesiones.
 
 ## Autor
 

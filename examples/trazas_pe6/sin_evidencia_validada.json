@@ -1,0 +1,428 @@
+{
+  "run_id": "40970de8c7514cdcb20bee1300037416",
+  "escenario": "sin_evidencia_validada",
+  "modo": "real",
+  "consulta": "¿Qué reserva mínima exacta en GB exige el corpus para un volumen de almacenamiento antes de una ventana de intervención? Buscá el valor normativo explícito.",
+  "datos_usuario": {
+    "libres_gb": 120.0,
+    "crecimiento_gb_dia": 15.0,
+    "intervencion_dias": 5
+  },
+  "nodos": [
+    "entrada",
+    "supervisor",
+    "investigador",
+    "Validation",
+    "supervisor",
+    "analista",
+    "Validation",
+    "supervisor",
+    "investigador",
+    "Validation",
+    "supervisor",
+    "sintesis"
+  ],
+  "decisiones_supervisor": [
+    {
+      "decision": "delegar",
+      "motivo": "Falta evidencia aceptada.",
+      "delegacion": {
+        "agente": "investigador",
+        "correccion": null
+      }
+    },
+    {
+      "decision": "delegar",
+      "motivo": "Falta una proyección verificada.",
+      "delegacion": {
+        "agente": "analista",
+        "correccion": null
+      }
+    },
+    {
+      "decision": "refinar",
+      "motivo": "Buscá un fragmento sobre cómo verificar el espacio del volumen afectado, identificar qué directorios crecieron o liberar espacio de forma aprobada.",
+      "delegacion": {
+        "agente": "investigador",
+        "correccion": "Buscá un fragmento sobre cómo verificar el espacio del volumen afectado, identificar qué directorios crecieron o liberar espacio de forma aprobada."
+      }
+    },
+    {
+      "decision": "finalizar",
+      "motivo": "Presupuesto agotado.",
+      "delegacion": null
+    }
+  ],
+  "herramientas": [
+    {
+      "llamada_id": "01a276f0-7aac-7750-8b62-62ad3b078b7d",
+      "herramienta": "buscar_documentacion"
+    },
+    {
+      "llamada_id": "01a276f0-85ef-717b-8a5f-aa2ac28cd8d8",
+      "herramienta": "consultar_fragmento"
+    },
+    {
+      "llamada_id": "01a276f0-85f0-70ed-972d-c49aff986a9b",
+      "herramienta": "consultar_fragmento"
+    },
+    {
+      "llamada_id": "01a276f0-85f1-773e-a9f0-1d32d120357c",
+      "herramienta": "consultar_fragmento"
+    },
+    {
+      "llamada_id": "01a276f0-85f1-773e-a9f0-1d330f981eca",
+      "herramienta": "consultar_fragmento"
+    },
+    {
+      "llamada_id": "01a276f0-85f2-769a-a6a1-f37e3e68bd5a",
+      "herramienta": "consultar_fragmento"
+    },
+    {
+      "llamada_id": "01a276f0-85f8-75be-a228-780836b7ccea",
+      "herramienta": "proyectar_espacio"
+    },
+    {
+      "llamada_id": "01a276f0-85fc-72f0-a07f-e284132656e9",
+      "herramienta": "buscar_documentacion"
+    },
+    {
+      "llamada_id": "01a276f0-8865-718b-b276-9633904fdb4e",
+      "herramienta": "consultar_fragmento"
+    },
+    {
+      "llamada_id": "01a276f0-8866-72ca-b063-64cfc8722367",
+      "herramienta": "consultar_fragmento"
+    },
+    {
+      "llamada_id": "01a276f0-8867-7180-8010-a6a7ba65c6a6",
+      "herramienta": "consultar_fragmento"
+    },
+    {
+      "llamada_id": "01a276f0-8868-70c4-8809-3393cf3f5227",
+      "herramienta": "consultar_fragmento"
+    },
+    {
+      "llamada_id": "01a276f0-8869-73e6-90d6-3b36c7ca250a",
+      "herramienta": "consultar_fragmento"
+    }
+  ],
+  "recuperacion": [
+    {
+      "backend": "bm25-lexico",
+      "documentos": [
+        {
+          "id": "767879b38f70fa1d86cf454d54846fb6de191874b0cd6f3aecac4e6d64dd9f53",
+          "origen": "storage.md",
+          "indice": 1,
+          "en_corpus": true
+        },
+        {
+          "id": "3047df6dd0ab68a11cfd9988f07cc0d72bcaed3ce8edba7b3aa1b97c51f63342",
+          "origen": "servers.md",
+          "indice": 0,
+          "en_corpus": true
+        },
+        {
+          "id": "550b24d3694152e35dc6f859c1df72c04e5d3ff12ed85aaa3035b0c08617d169",
+          "origen": "storage.md",
+          "indice": 0,
+          "en_corpus": true
+        },
+        {
+          "id": "14fdc19468136dc5058d29bd26272ceb205f2af42557baf03cc86bc66c6b1d96",
+          "origen": "network.md",
+          "indice": 0,
+          "en_corpus": true
+        },
+        {
+          "id": "448f9eb22432c8889f2bb30c7da128c0fed3802ea0328a9426d58a6c1b4cc0a7",
+          "origen": "security.md",
+          "indice": 1,
+          "en_corpus": true
+        }
+      ]
+    },
+    {
+      "backend": "pinecone-semantico",
+      "documentos": [
+        {
+          "id": "550b24d3694152e35dc6f859c1df72c04e5d3ff12ed85aaa3035b0c08617d169",
+          "origen": "storage.md",
+          "indice": 0.0,
+          "en_corpus": true
+        },
+        {
+          "id": "767879b38f70fa1d86cf454d54846fb6de191874b0cd6f3aecac4e6d64dd9f53",
+          "origen": "storage.md",
+          "indice": 1.0,
+          "en_corpus": true
+        },
+        {
+          "id": "448f9eb22432c8889f2bb30c7da128c0fed3802ea0328a9426d58a6c1b4cc0a7",
+          "origen": "security.md",
+          "indice": 1.0,
+          "en_corpus": true
+        },
+        {
+          "id": "3047df6dd0ab68a11cfd9988f07cc0d72bcaed3ce8edba7b3aa1b97c51f63342",
+          "origen": "servers.md",
+          "indice": 0.0,
+          "en_corpus": true
+        },
+        {
+          "id": "866801736547612ed1b806f6096a476d642ea47ae86e92d9ff48c87d2afdb034",
+          "origen": "servers.md",
+          "indice": 1.0,
+          "en_corpus": true
+        }
+      ]
+    },
+    {
+      "backend": "ensemble-hibrido",
+      "documentos": [
+        {
+          "id": "767879b38f70fa1d86cf454d54846fb6de191874b0cd6f3aecac4e6d64dd9f53",
+          "origen": "storage.md",
+          "indice": 1.0,
+          "en_corpus": true
+        },
+        {
+          "id": "550b24d3694152e35dc6f859c1df72c04e5d3ff12ed85aaa3035b0c08617d169",
+          "origen": "storage.md",
+          "indice": 0.0,
+          "en_corpus": true
+        },
+        {
+          "id": "3047df6dd0ab68a11cfd9988f07cc0d72bcaed3ce8edba7b3aa1b97c51f63342",
+          "origen": "servers.md",
+          "indice": 0.0,
+          "en_corpus": true
+        },
+        {
+          "id": "448f9eb22432c8889f2bb30c7da128c0fed3802ea0328a9426d58a6c1b4cc0a7",
+          "origen": "security.md",
+          "indice": 1.0,
+          "en_corpus": true
+        },
+        {
+          "id": "14fdc19468136dc5058d29bd26272ceb205f2af42557baf03cc86bc66c6b1d96",
+          "origen": "network.md",
+          "indice": 0,
+          "en_corpus": true
+        },
+        {
+          "id": "866801736547612ed1b806f6096a476d642ea47ae86e92d9ff48c87d2afdb034",
+          "origen": "servers.md",
+          "indice": 1.0,
+          "en_corpus": true
+        }
+      ]
+    },
+    {
+      "backend": "bm25-lexico",
+      "documentos": [
+        {
+          "id": "550b24d3694152e35dc6f859c1df72c04e5d3ff12ed85aaa3035b0c08617d169",
+          "origen": "storage.md",
+          "indice": 0,
+          "en_corpus": true
+        },
+        {
+          "id": "3047df6dd0ab68a11cfd9988f07cc0d72bcaed3ce8edba7b3aa1b97c51f63342",
+          "origen": "servers.md",
+          "indice": 0,
+          "en_corpus": true
+        },
+        {
+          "id": "767879b38f70fa1d86cf454d54846fb6de191874b0cd6f3aecac4e6d64dd9f53",
+          "origen": "storage.md",
+          "indice": 1,
+          "en_corpus": true
+        },
+        {
+          "id": "2f22a10d5baeb8833b06c24174ab6df9912c37473e7f97b5e8897ddf83838379",
+          "origen": "security.md",
+          "indice": 0,
+          "en_corpus": true
+        },
+        {
+          "id": "14fdc19468136dc5058d29bd26272ceb205f2af42557baf03cc86bc66c6b1d96",
+          "origen": "network.md",
+          "indice": 0,
+          "en_corpus": true
+        }
+      ]
+    },
+    {
+      "backend": "pinecone-semantico",
+      "documentos": [
+        {
+          "id": "550b24d3694152e35dc6f859c1df72c04e5d3ff12ed85aaa3035b0c08617d169",
+          "origen": "storage.md",
+          "indice": 0.0,
+          "en_corpus": true
+        },
+        {
+          "id": "767879b38f70fa1d86cf454d54846fb6de191874b0cd6f3aecac4e6d64dd9f53",
+          "origen": "storage.md",
+          "indice": 1.0,
+          "en_corpus": true
+        },
+        {
+          "id": "3047df6dd0ab68a11cfd9988f07cc0d72bcaed3ce8edba7b3aa1b97c51f63342",
+          "origen": "servers.md",
+          "indice": 0.0,
+          "en_corpus": true
+        },
+        {
+          "id": "448f9eb22432c8889f2bb30c7da128c0fed3802ea0328a9426d58a6c1b4cc0a7",
+          "origen": "security.md",
+          "indice": 1.0,
+          "en_corpus": true
+        },
+        {
+          "id": "866801736547612ed1b806f6096a476d642ea47ae86e92d9ff48c87d2afdb034",
+          "origen": "servers.md",
+          "indice": 1.0,
+          "en_corpus": true
+        }
+      ]
+    },
+    {
+      "backend": "ensemble-hibrido",
+      "documentos": [
+        {
+          "id": "550b24d3694152e35dc6f859c1df72c04e5d3ff12ed85aaa3035b0c08617d169",
+          "origen": "storage.md",
+          "indice": 0.0,
+          "en_corpus": true
+        },
+        {
+          "id": "767879b38f70fa1d86cf454d54846fb6de191874b0cd6f3aecac4e6d64dd9f53",
+          "origen": "storage.md",
+          "indice": 1.0,
+          "en_corpus": true
+        },
+        {
+          "id": "3047df6dd0ab68a11cfd9988f07cc0d72bcaed3ce8edba7b3aa1b97c51f63342",
+          "origen": "servers.md",
+          "indice": 0.0,
+          "en_corpus": true
+        },
+        {
+          "id": "448f9eb22432c8889f2bb30c7da128c0fed3802ea0328a9426d58a6c1b4cc0a7",
+          "origen": "security.md",
+          "indice": 1.0,
+          "en_corpus": true
+        },
+        {
+          "id": "2f22a10d5baeb8833b06c24174ab6df9912c37473e7f97b5e8897ddf83838379",
+          "origen": "security.md",
+          "indice": 0,
+          "en_corpus": true
+        },
+        {
+          "id": "866801736547612ed1b806f6096a476d642ea47ae86e92d9ff48c87d2afdb034",
+          "origen": "servers.md",
+          "indice": 1.0,
+          "en_corpus": true
+        },
+        {
+          "id": "14fdc19468136dc5058d29bd26272ceb205f2af42557baf03cc86bc66c6b1d96",
+          "origen": "network.md",
+          "indice": 0,
+          "en_corpus": true
+        }
+      ]
+    }
+  ],
+  "contribuciones": [
+    {
+      "agente": "investigador",
+      "correccion": null,
+      "resultado": null
+    },
+    {
+      "agente": "analista",
+      "correccion": null,
+      "resultado": {
+        "agotamiento_dias": 8.0,
+        "faltante_gb": 0.0
+      }
+    },
+    {
+      "agente": "investigador",
+      "correccion": "Buscá un fragmento sobre cómo verificar el espacio del volumen afectado, identificar qué directorios crecieron o liberar espacio de forma aprobada.",
+      "resultado": null
+    }
+  ],
+  "validaciones": [
+    {
+      "contribucion_indice": 0,
+      "agente": "investigador",
+      "estado": "rechazada",
+      "motivo": "El especialista no devolvió un resultado."
+    },
+    {
+      "contribucion_indice": 1,
+      "agente": "analista",
+      "estado": "aceptada",
+      "motivo": null
+    },
+    {
+      "contribucion_indice": 2,
+      "agente": "investigador",
+      "estado": "rechazada",
+      "motivo": "El especialista no devolvió un resultado."
+    }
+  ],
+  "fallos": [
+    {
+      "agente": "investigador",
+      "tipo": "sin_resultados",
+      "recuperable": true,
+      "contribucion_indice": 0,
+      "intento": 1,
+      "motivo": "El especialista no devolvió un resultado."
+    },
+    {
+      "agente": "investigador",
+      "tipo": "sin_resultados",
+      "recuperable": true,
+      "contribucion_indice": 2,
+      "intento": 2,
+      "motivo": "El especialista no devolvió un resultado."
+    }
+  ],
+  "conflicto": null,
+  "pendientes": [
+    "Buscá un fragmento sobre cómo verificar el espacio del volumen afectado, identificar qué directorios crecieron o liberar espacio de forma aprobada."
+  ],
+  "limite_alcanzado": true,
+  "delegaciones": 3,
+  "sintesis": "**Proyección con los datos del usuario y crecimiento constante**\n\nAgotamiento en 8 días. Quedan 45 GB libres al intervenir. Faltante al día 5 de 0 GB.\n\nNo hay evidencia documental pertinente validada para fundamentar una recomendación.\n\nEl corpus consultado no respalda una reserva mínima exacta en GB.\n\n**Limitaciones de la ejecución**\n\n- Investigador. El especialista no devolvió un resultado.\n\nSe alcanzó el límite de 3 delegaciones. Quedó pendiente verificar lo siguiente.\n\n- Buscá un fragmento sobre cómo verificar el espacio del volumen afectado, identificar qué directorios crecieron o liberar espacio de forma aprobada.",
+  "tokens_openai": [
+    {
+      "servicio": "embeddings_openai",
+      "modelo": "text-embedding-3-small",
+      "input_tokens": 39,
+      "output_tokens": 0,
+      "total_tokens": 39
+    },
+    {
+      "servicio": "embeddings_openai",
+      "modelo": "text-embedding-3-small",
+      "input_tokens": 74,
+      "output_tokens": 0,
+      "total_tokens": 74
+    }
+  ],
+  "reintentos": {
+    "intentos_sdk_pinecone": [
+      1
+    ],
+    "reintentos_sdk_openai": 0,
+    "max_delegaciones": 3
+  }
+}

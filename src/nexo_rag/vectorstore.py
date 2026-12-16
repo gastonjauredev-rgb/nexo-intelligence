@@ -9,9 +9,10 @@ from langchain_openai import OpenAIEmbeddings
 from .config import COLLECTION_NAME, EMBEDDING_MODEL, ENV_FILE, PERSIST_DIRECTORY
 
 
-def crear_embeddings():
+def crear_embeddings(*, max_retries: int | None = None):
     load_dotenv(ENV_FILE)
-    return OpenAIEmbeddings(model=EMBEDDING_MODEL)
+    options = {} if max_retries is None else {"max_retries": max_retries}
+    return OpenAIEmbeddings(model=EMBEDDING_MODEL, **options)
 
 
 @contextmanager
