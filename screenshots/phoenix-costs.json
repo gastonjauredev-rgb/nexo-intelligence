@@ -1,0 +1,102 @@
+{
+  "data": {
+    "node": {
+      "name": "nexo-pe7",
+      "job1": {
+        "traceId": "16e87baa828447bc95a8255b2e0d9c33",
+        "numSpans": 22,
+        "latencyMs": 2982.638,
+        "costSummary": {
+          "prompt": {
+            "tokens": 43,
+            "cost": 0.00000645
+          },
+          "completion": {
+            "tokens": 2,
+            "cost": 0.0000012
+          },
+          "total": {
+            "tokens": 45,
+            "cost": 0.00000765
+          }
+        }
+      },
+      "job2": {
+        "traceId": "c367206f072e71cbbe8dfc94dd17b540",
+        "numSpans": 22,
+        "latencyMs": 3199.757,
+        "costSummary": {
+          "prompt": {
+            "tokens": 43,
+            "cost": 0.00000645
+          },
+          "completion": {
+            "tokens": 2,
+            "cost": 0.0000012
+          },
+          "total": {
+            "tokens": 45,
+            "cost": 0.00000765
+          }
+        }
+      },
+      "job3": {
+        "traceId": "379106a1cd37ddcbff61425fea599351",
+        "numSpans": 22,
+        "latencyMs": 3248.636,
+        "costSummary": {
+          "prompt": {
+            "tokens": 43,
+            "cost": 0.00000645
+          },
+          "completion": {
+            "tokens": 2,
+            "cost": 0.0000012
+          },
+          "total": {
+            "tokens": 45,
+            "cost": 0.00000765
+          }
+        }
+      },
+      "job4": {
+        "traceId": "42b8a7a737ff142ffc2687f0b2b11d97",
+        "numSpans": 37,
+        "latencyMs": 3709.4779999999996,
+        "costSummary": {
+          "prompt": {
+            "tokens": 44,
+            "cost": 0.0000065999999999999995
+          },
+          "completion": {
+            "tokens": 2,
+            "cost": 0.0000012
+          },
+          "total": {
+            "tokens": 46,
+            "cost": 0.0000078
+          }
+        }
+      },
+      "job5": {
+        "traceId": "3f6190137ec50887611786ca7a0a6880",
+        "numSpans": 33,
+        "latencyMs": 3843.87,
+        "costSummary": {
+          "prompt": {
+            "tokens": 43,
+            "cost": 0.00000645
+          },
+          "completion": {
+            "tokens": 2,
+            "cost": 0.0000012
+          },
+          "total": {
+            "tokens": 45,
+            "cost": 0.00000765
+          }
+        }
+      }
+    }
+  }
+}

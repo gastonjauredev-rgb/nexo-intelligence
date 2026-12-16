@@ -19,7 +19,7 @@ El sistema ejecuta análisis de capacidad desde FastAPI en un worker ARQ indepen
 
 ## 3. Matriz de trazabilidad académica
 
-Se revisaron el [material de la clase 6](https://aiengineeringcourse.vercel.app/semana-06-sistemas-multiagente.html?tema=dark#1), las decisiones del proyecto y el cierre HITL. La referencia trabaja con un asistente de conocimiento más amplio. Se aplicaron la separación entre orquestación, almacenamiento y frontend, la validación, los límites del grafo y la continuidad por hilo. El proyecto integrador de ingesta multimodal, JWT, chat y gestión documental no forma parte de los ocho requisitos PE7 identificados por el equipo. No se extendió el alcance a la entrega final. El texto académico original de la otra conversación no estuvo disponible.
+La auditoría de 1d2dd12 se realizó contra los cinco criterios de la rúbrica oficial. La evidencia adicional procede de la base original de Phoenix, consultada desde una copia aislada.
 
 | Requisito comunicado | Resultado y comprobación | Acción pendiente |
 |---|---|---|
@@ -97,6 +97,12 @@ El 16 de diciembre de 2026 el modo evaluado utilizó BM25, selección determinis
 
 ### Muestra independiente con GPT-4o mini
 
+**Evidencia de Phoenix para la rúbrica.** La [vista Traces](screenshots/phoenix-p95.png) muestra cinco trazas y un p95 de **3,82 s**. Es el percentil de las duraciones completas de Phoenix. La columna de la operación raíz POST mide solo el envío. El p95 de 3838,133 ms del panel propio usa transiciones del trabajo y rango más próximo. Son mediciones distintas de la misma corrida.
+
+La tabla nativa redondea a menos de USD 0,01 por traza. Ver los desgloses de [45 tokens](screenshots/phoenix-cost-0.png) y [46 tokens](screenshots/phoenix-cost-1.png). Para ver los importes exactos se incluye la [captura de la respuesta formateada](screenshots/phoenix-costs.png) y el [JSON de Phoenix](screenshots/phoenix-costs.json). El campo GraphQL `costSummary` de cada traza proviene de Phoenix. Se cotejó con la tabla `span_costs` de la plataforma, modelo interno 207. Cuatro trazas consumieron 43 tokens de entrada y 2 de salida por USD 0,00000765 cada una. La aprobada consumió 44 y 2 por USD 0,00000780.
+
+Los alias job1 a job5 siguen el orden de PE7-external.json. Los [intervalos ARQ.initial](screenshots/phoenix-arq.json) extraídos de los spans comparten los mismos traceId. Las cinco ejecuciones coincidieron desde las 10:55:31,445757 hasta las 10:55:34,209019 UTC. Los nombres y conteos de los 136 spans coinciden con el informe.
+
 El 16 de diciembre de 2026 se procesaron cinco tareas simultáneas. El modelo clasifica términos permitidos para ampliar la búsqueda. La revisión crítica sigue a cargo del operador. Phoenix registró cinco trazas y 136 spans. Cuatro tareas terminaron en DONE y una en REJECTED, sin fallos técnicos. La latencia media fue de 3379,299 ms y el p95 de 3838,133 ms.
 
 Los 216 tokens de entrada sin caché y 10 de salida suman USD 0,0000384 estimados con las tarifas configuradas de USD 0,15 y USD 0,60 por millón respectivamente. El cálculo usa el consumo informado por el proveedor y no acredita el importe de una factura.
@@ -129,4 +135,4 @@ El cierre parte del commit 3dc38d7 de PE6. PE7-HITL.md conserva el estado histó
 
 ## 17 y 18. Límites y dictamen
 
-Los ocho puntos de la matriz cuentan con evidencia para demostración local. El texto original de la consigna no estuvo disponible para cotejo literal.
+La revisión de la rúbrica cubre API asíncrona, persistencia, observabilidad, revisión humana y documentación. Se comprobó el clon público limpio de 1d2dd12 sin credenciales. El ensayo automatiza las decisiones por HTTP para reproducir el flujo de un operador.

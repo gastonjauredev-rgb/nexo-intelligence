@@ -2,6 +2,8 @@
 
 ## PE7 · API asíncrona y monitoreo activo
 
+**Phoenix · cinco peticiones concurrentes con GPT-4o mini** · [p95 de 3,82 s](screenshots/phoenix-p95.png) · [Costo por traza según Phoenix](screenshots/phoenix-costs.json) · [Desglose en Phoenix](screenshots/phoenix-cost-1.png) · [Solapamiento de los trabajos](screenshots/phoenix-arq.json)
+
 [Muestra con GPT-4o mini](PE7-external.json) · [Costo y p95](screenshots/external.png) · [Phoenix con consumo](screenshots/phoenix-external-llm.png) · [Aprobación](screenshots/phoenix-external-approve.png) · [Rechazo](screenshots/phoenix-external-reject.png)
 
 Capturas directas de Phoenix para la muestra de cinco solicitudes · [Aprobación y síntesis](screenshots/phoenix-approve.png) · [Rechazo sin síntesis](screenshots/phoenix-reject.png)
@@ -96,6 +98,8 @@ Para rechazar, usar `{"approved":false}` como única decisión. El rechazo es te
 
 ### Pruebas y evidencias
 
+Para lanzar solo las cinco peticiones concurrentes de la muestra local, completar el inicio local, instalar Chromium como se indica abajo y ejecutar `.\.venv\Scripts\python.exe scripts/verify_pe7.py` desde la raíz. Se puede omitir pytest. El script usa `asyncio.gather` para los cinco POST, resuelve dos revisiones y realiza solicitudes de control adicionales fuera de la muestra. Para medir tokens y costos, usar la variante externa de la sección siguiente en lugar de la local.
+
 ```powershell
 $env:NEXO_TEST_REDIS='1'
 .\.venv\Scripts\python.exe -m pytest -q -p no:cacheprovider
@@ -116,6 +120,8 @@ Tras preparar el entorno y Chromium, configurar `OPENAI_API_KEY` en el entorno o
 ```
 
 El verificador agrega `compose.external.yml` y genera credenciales temporales para las decisiones y para la cabecera `X-Inference-Token` de POST /tasks. Solo el worker recibe la clave de OpenAI. El inicio local predeterminado funciona sin proveedor.
+
+Las capturas de percentil y los archivos de costos e intervalos de Phoenix documentan la corrida original. El script vuelve a generar las trazas individuales y el panel propio con identificadores nuevos. Para consultar el percentil de otra corrida, volver a levantar el servicio Phoenix con el nombre del proyecto de prueba conservado en Docker mediante `docker compose -p NOMBRE_DEL_PROYECTO up -d phoenix` y un puerto libre en `NEXO_PHOENIX_PORT`. En nexo-pe7 → Traces, situar el cursor sobre Trace latency. La columna total cost muestra el desglose al pasar el cursor sobre cada importe.
 
 **AI Engineering | Python 3.12 | Coderhouse**
 
