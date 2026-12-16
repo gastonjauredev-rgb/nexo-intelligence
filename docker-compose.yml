@@ -1,0 +1,75 @@
+services:
+  phoenix:
+    image: arizephoenix/phoenix@sha256:e45e02e58beb664c52af2f251cd808c5ee5326caa5ee2868fc9bf01e72ae41ed
+    ports:
+      - "127.0.0.1:${NEXO_PHOENIX_PORT:-6006}:6006"
+    environment:
+      PHOENIX_ENABLE_AUTH: "${NEXO_PHOENIX_AUTH:-false}"
+      PHOENIX_WORKING_DIR: /mnt/data
+    volumes:
+      - phoenix_data:/mnt/data
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:6006/healthz', timeout=3)"]
+      interval: 5s
+      timeout: 5s
+      retries: 24
+    restart: on-failure
+  api:
+    build: .
+    volumes:
+      - ./frontend/dist:/app/frontend/dist:ro
+    command: ["python", "-m", "uvicorn", "nexo_api.main:app", "--host", "0.0.0.0", "--port", "8000", "--no-access-log"]
+    ports:
+      - "127.0.0.1:${NEXO_API_PORT:-8000}:8000"
+    depends_on:
+      redis:
+        condition: service_healthy
+    environment:
+      NEXO_RETENTION_DAYS: ${NEXO_RETENTION_DAYS:-7}
+      NEXO_APPROVAL_TOKEN: ${NEXO_APPROVAL_TOKEN:-}
+      NEXO_REDIS_HOST: redis
+      NEXO_PHOENIX_GRPC: phoenix:4317
+      NEXO_PHOENIX_KEY: ${NEXO_PHOENIX_KEY:-}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/ready', timeout=4)"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    restart: on-failure
+  worker:
+    build: .
+    depends_on:
+      redis:
+        condition: service_healthy
+    environment:
+      NEXO_REDIS_HOST: redis
+      NEXO_REDIS_PORT: 6379
+      NEXO_REDIS_TIMEOUT: ${NEXO_REDIS_TIMEOUT:-3}
+      NEXO_PHOENIX_GRPC: phoenix:4317
+      NEXO_PHOENIX_KEY: ${NEXO_PHOENIX_KEY:-}
+      NEXO_RETENTION_DAYS: ${NEXO_RETENTION_DAYS:-7}
+      NEXO_WORKER_CONCURRENCY: ${NEXO_WORKER_CONCURRENCY:-5}
+      NEXO_WORKER_TIMEOUT: ${NEXO_WORKER_TIMEOUT:-90}
+      NEXO_WORKER_RECONCILE_INTERVAL: ${NEXO_WORKER_RECONCILE_INTERVAL:-5}
+    restart: on-failure
+    stop_grace_period: 20s
+    healthcheck:
+      test: ["CMD", "python", "-c", "import redis; assert redis.Redis(host='redis').exists('nexo:pe7:queue:health-check')"]
+      interval: 5s
+      retries: 20
+  redis:
+    image: redis:8.2.3@sha256:0908d9af26bf9b985e984a40a5eb82eed229b07a3317eee6843832c3cc3a9619
+    command: ["redis-server", "--appendonly", "yes", "--appendfsync", "always", "--maxmemory-policy", "noeviction"]
+    ports:
+      - "127.0.0.1:${NEXO_REDIS_PORT:-6379}:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli ping | grep -qx PONG"]
+      interval: 3s
+      timeout: 2s
+      retries: 10
+
+volumes:
+  redis_data:
+  phoenix_data:

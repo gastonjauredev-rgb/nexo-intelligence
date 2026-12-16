@@ -1,0 +1,8 @@
+services:
+  api:
+    environment:
+      NEXO_EXTERNAL: "1"
+      NEXO_INFERENCE_TOKEN: ${NEXO_INFERENCE_TOKEN:?Se requiere autorización de inferencia}
+  worker:
+    environment:
+      OPENAI_API_KEY: ${OPENAI_API_KEY:?Se requiere la clave del proveedor}

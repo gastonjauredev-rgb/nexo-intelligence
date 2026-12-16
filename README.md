@@ -1,5 +1,122 @@
 # Nexo Intelligence
 
+## PE7 · API asíncrona y monitoreo activo
+
+[Muestra con GPT-4o mini](PE7-external.json) · [Costo y p95](screenshots/external.png) · [Phoenix con consumo](screenshots/phoenix-external-llm.png) · [Aprobación](screenshots/phoenix-external-approve.png) · [Rechazo](screenshots/phoenix-external-reject.png)
+
+Capturas directas de Phoenix para la muestra de cinco solicitudes · [Aprobación y síntesis](screenshots/phoenix-approve.png) · [Rechazo sin síntesis](screenshots/phoenix-reject.png)
+
+[Informe y matriz de trazabilidad](PE7.md) · [Flujo HITL](PE7-HITL.md) · [Muestra de cinco tareas](PE7-evidence.json) · [Captura de latencia y costos](screenshots/metrics.png)
+
+La consola de capacidad usa el corpus local y la proyección de almacenamiento del orquestador. Funciona sin claves de proveedores de modelos. Los ejemplos de las entregas anteriores se conservan más abajo.
+
+```mermaid
+flowchart LR
+  WEB[React · Vite] -->|mismo origen| API[FastAPI]
+  API --> R[TaskRepository]
+  API --> Q[ARQ]
+  Q --> W[Worker]
+  W --> R
+  W --> G[LangGraph]
+  G --> V{Revisión}
+  V -->|seguro o aprobado| S[Síntesis]
+  V -->|crítico| H[Pausa durable]
+  H --> C[AsyncRedisSaver]
+  G --> C
+  C --> D[(Redis AOF)]
+  R --> D
+  Q --> D
+  API --> P[Phoenix]
+  W --> P
+```
+
+### Inicio local
+
+Se probaron Python 3.12, Node 24, npm 11 y Docker Desktop con Compose. Desde la raíz, en PowerShell, preparar los entornos una vez. El backend en Compose instala sus propias dependencias. La instalación de Python en el host sirve para pruebas y ejecución sin contenedor.
+
+```powershell
+py -3.12 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m pip check
+npm.cmd --prefix frontend ci
+npm.cmd --prefix frontend run build
+docker info --format '{{.ServerVersion}}'
+```
+
+Definir `NEXO_APPROVAL_TOKEN` en el entorno desde un gestor de secretos, o en un archivo local `.env` excluido de Git. Usar un valor aleatorio largo y exclusivo. Si se omite, los análisis funcionan y las decisiones quedan bloqueadas. Evitar imprimir la configuración interpolada de Compose. El navegador pide la credencial solo para decidir. Para una instalación compartida se requieren HTTPS, control de acceso y protección de Redis y Phoenix.
+
+```powershell
+docker compose up -d --build --wait
+docker compose ps
+```
+
+- [Panel de capacidad](http://127.0.0.1:8000/ui/) servido desde `frontend/dist` en modo de solo lectura. Compilar antes de arrancar la API. Para desarrollo se puede ejecutar `npm.cmd --prefix frontend run dev` y abrir la ruta `/ui/` de Vite con el backend en 8000.
+- [Swagger](http://127.0.0.1:8000/docs) y [OpenAPI](http://127.0.0.1:8000/openapi.json).
+- [Phoenix](http://127.0.0.1:6006/) → proyecto **nexo-pe7** → trazas. El arranque inicial puede llevar varios minutos. Los datos del panel proceden de la API. Phoenix recibe los spans mediante OTLP gRPC por la red interna.
+- Apagar con `docker compose down`. Conservar los volúmenes. No usar la opción de eliminación de volúmenes.
+
+### Configuración
+
+| Variable | Uso |
+|---|---|
+| `NEXO_API_PORT`, `NEXO_REDIS_PORT`, `NEXO_PHOENIX_PORT` | Puertos de loopback 8000, 6379 y 6006. El enlace del panel admite `VITE_PHOENIX_PORT` al compilar. |
+| `NEXO_REDIS_HOST`, `NEXO_REDIS_TIMEOUT` | Host local y timeout de Redis. En Compose se usa el servicio redis por 6379. |
+| `NEXO_WORKER_CONCURRENCY`, `NEXO_WORKER_TIMEOUT`, `NEXO_WORKER_RECONCILE_INTERVAL` | Cinco trabajos, 90 s por intento y barrido cada 5 s por defecto. |
+| `NEXO_APPROVAL_TOKEN` | Secreto del backend de aprobación. Nunca usar prefijo VITE ni ponerlo en la URL. |
+| `NEXO_RETENTION_DAYS` | Retención para tareas nuevas. Compose usa 7 días desde el cierre. Sin configurar fuera de Compose se conserva el historial. |
+| `NEXO_PHOENIX_GRPC` | Destino OTLP del proceso externo a Compose. Si falta, no exporta. Compose configura phoenix:4317. |
+| `NEXO_PHOENIX_AUTH`, `NEXO_PHOENIX_KEY` | Demostración local sin autenticación de Phoenix, restringida a loopback. Si se activa, configurar la instancia Phoenix y suministrar su propia clave de ingesta al backend. |
+
+### Contratos y ejemplo
+
+| Método y ruta | Resultado |
+|---|---|
+| GET /health y GET /ready | Vida del proceso y disponibilidad de Redis y cola. El worker tiene comprobación propia por heartbeat. |
+| POST /tasks | 202 con `job_id` y estado `PENDING`. |
+| GET /tasks/{id} | Estado, fechas, resultado o fallo. Durante una pausa incluye `approval`. |
+| POST /tasks/{id}/approval o /tasks/{id}/approve | Bearer y JSON con `approved` booleano y `reason` opcional. 202 para aprobar, 200 para rechazar. |
+| POST /tasks/metrics | Arreglo JSON con 1 a 100 UUID conocidos. Devuelve los tiempos acumulados al último cambio de estado y consumo por tarea. |
+
+```powershell
+$base = 'http://127.0.0.1:8000'
+$body = @{tema='Evaluar espacio libre'; datos=@{libres_gb=120; crecimiento_gb_dia=15; intervencion_dias=10}} | ConvertTo-Json
+$job = Invoke-RestMethod -Uri "$base/tasks" -Method Post -ContentType application/json -Body $body
+$path = "$base/tasks/$($job.job_id)"
+Invoke-RestMethod -Uri $path
+```
+
+El ejemplo crítico llega a `AWAITING_APPROVAL` con ocho días hasta el agotamiento y un faltante de 30 GB. Consultar otra vez si sigue en cola. El resultado permanece en null. Para aprobar de forma explícita después de revisar, con el secreto ya cargado en el entorno de PowerShell, ejecutar
+
+```powershell
+$headers = @{Authorization="Bearer $env:NEXO_APPROVAL_TOKEN"}
+Invoke-RestMethod -Uri "$path/approval" -Method Post -Headers $headers -ContentType application/json -Body '{"approved":true}'
+```
+
+Para rechazar, usar `{"approved":false}` como única decisión. El rechazo es terminal. Un 409 indica conflicto. Ante 503 con Location consultar esa tarea antes de reintentar. El GET por UUID sirve para recuperar análisis. El panel evita un listado global y mantiene la selección en memoria durante la sesión.
+
+### Pruebas y evidencias
+
+```powershell
+$env:NEXO_TEST_REDIS='1'
+.\.venv\Scripts\python.exe -m pytest -q -p no:cacheprovider
+Set-Location frontend
+.\node_modules\.bin\playwright.cmd install chromium --only-shell
+Set-Location ..
+.\.venv\Scripts\python.exe scripts/verify_pe7.py
+```
+
+El último script levanta un proyecto único, usa credenciales efímeras, ejecuta solicitudes HTTP reales, verifica Phoenix, interrumpe y reinicia exclusivamente su colector, ejecuta Playwright y genera evidencias. Los volúmenes de prueba se conservan. Las capturas se realizan con datos sintéticos de tareas reales. Ver [PE7.md](PE7.md) para metodología, resultados, controles y limitaciones.
+
+### Verificación externa opcional
+
+Tras preparar el entorno y Chromium, configurar `OPENAI_API_KEY` en el entorno o en el archivo local `.env`. El siguiente comando realiza cinco llamadas facturables y reemplaza el JSON y las capturas del perfil externo.
+
+```powershell
+.\.venv\Scripts\python.exe scripts/verify_pe7.py --external
+```
+
+El verificador agrega `compose.external.yml` y genera credenciales temporales para las decisiones y para la cabecera `X-Inference-Token` de POST /tasks. Solo el worker recibe la clave de OpenAI. El inicio local predeterminado funciona sin proveedor.
+
 **AI Engineering | Python 3.12 | Coderhouse**
 
 Nexo Intelligence reúne un cliente LLM asíncrono, un pipeline de extracción técnica y recuperación de documentación de soporte. Su agente ReAct decide cuándo usar herramientas para buscar documentos y leer fragmentos, cita la evidencia consultada y conserva la conversación en SQLite mediante un `thread_id` que permite reanudarla entre ejecuciones.

@@ -1,6 +1,15 @@
 
 # Variables de entorno
 .env
+.env.*
+!.env.example
+*.pem
+*.key
+*.pfx
+*.log
+*.rdb
+*.aof
+*.sqlite*
 
 # Entorno virtual
 .venv/
@@ -15,6 +24,9 @@ __pycache__/
 # Archivos de compilación
 build/
 dist/
+node_modules/
+**/test-results/
+**/playwright-report/
 
 vectorstore/
 .nexo_agent/

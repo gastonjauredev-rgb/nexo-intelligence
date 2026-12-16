@@ -125,7 +125,7 @@ def numeric_output(value: object) -> bool:
 
 def build_graph(
     search: Search, corpus: dict[str, Metadata], select: SelectSource,
-    *, max_delegations: int = 4,
+    *, max_delegations: int = 4, checkpointer=None, review_node=None, synthesis_guard=None,
 ):
     if max_delegations < 0:
         raise ValueError("El límite de delegaciones debe ser no negativo.")
@@ -336,6 +336,8 @@ def build_graph(
         return {"contribuciones": [contribution]}
 
     def synthesize(state: ResearchState) -> dict:
+        if synthesis_guard is not None:
+            synthesis_guard(state)
         if state["entrada_invalida"]:
             return {"messages": [AIMessage(
                 "No se inició el análisis. Indicá un tema y valores finitos y no negativos "
@@ -425,9 +427,16 @@ def build_graph(
     graph.add_node("sintesis", synthesize)
     graph.add_edge(START, "entrada")
     graph.add_edge("entrada", "supervisor")
-    graph.add_conditional_edges("supervisor", route)
+    if review_node is None:
+        graph.add_conditional_edges("supervisor", route)
+    else:
+        graph.add_node("revision", review_node)
+        graph.add_conditional_edges("supervisor", route, {
+            "investigador": "investigador", "analista": "analista", "sintesis": "revision",
+        })
+        graph.add_edge("revision", "sintesis")
     graph.add_edge("investigador", "Validation")
     graph.add_edge("analista", "Validation")
     graph.add_edge("Validation", "supervisor")
     graph.add_edge("sintesis", END)
-    return graph.compile().with_config(recursion_limit=3 * max_delegations + 4)
+    return graph.compile(checkpointer=checkpointer).with_config(recursion_limit=3 * max_delegations + 4 + int(review_node is not None))

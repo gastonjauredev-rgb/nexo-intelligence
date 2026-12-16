@@ -1,0 +1,9 @@
+*
+!requirements.txt
+!data/
+!data/**
+!src/
+!src/**
+**/__pycache__/
+**/*.pyc
+**/.env

@@ -71,6 +71,8 @@ class Failure(TypedDict):
 
 
 class ResearchState(MessagesState):
+    job_id: NotRequired[str]
+    authorization: NotRequired[dict]
     tema: str
     datos: StorageData
     delegacion: Delegation | None

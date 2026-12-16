@@ -1,0 +1,181 @@
+{
+  "n": 5,
+  "simultaneous": 5,
+  "samples": [
+    {
+      "status": "DONE",
+      "queue_ms": 187.672,
+      "processing_ms": 765.143,
+      "human_ms": 0.0,
+      "elapsed_ms": 952.815,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "estimated_usd": 0,
+      "mode": "local"
+    },
+    {
+      "status": "DONE",
+      "queue_ms": 233.052,
+      "processing_ms": 729.648,
+      "human_ms": 0.0,
+      "elapsed_ms": 962.7,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "estimated_usd": 0,
+      "mode": "local"
+    },
+    {
+      "status": "DONE",
+      "queue_ms": 230.638,
+      "processing_ms": 696.21,
+      "human_ms": 0.0,
+      "elapsed_ms": 926.848,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "estimated_usd": 0,
+      "mode": "local"
+    },
+    {
+      "status": "DONE",
+      "queue_ms": 349.629,
+      "processing_ms": 739.67,
+      "human_ms": 428.511,
+      "elapsed_ms": 1517.81,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "estimated_usd": 0,
+      "mode": "local"
+    },
+    {
+      "status": "REJECTED",
+      "queue_ms": 263.473,
+      "processing_ms": 712.397,
+      "human_ms": 574.567,
+      "elapsed_ms": 1550.437,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "estimated_usd": 0,
+      "mode": "local"
+    }
+  ],
+  "traces": [
+    {
+      "trace_id": "88cd43748042b723c794e4995e9326bd",
+      "count": 31,
+      "nodes": [
+        "ARQ.initial",
+        "BM25",
+        "POST /tasks",
+        "Validation",
+        "analista",
+        "entrada",
+        "herramienta",
+        "investigador",
+        "orquestador",
+        "revision",
+        "sintesis",
+        "supervisor"
+      ]
+    },
+    {
+      "trace_id": "c99242e318e31cb66cd72119d65a623f",
+      "count": 31,
+      "nodes": [
+        "ARQ.initial",
+        "BM25",
+        "POST /tasks",
+        "Validation",
+        "analista",
+        "entrada",
+        "herramienta",
+        "investigador",
+        "orquestador",
+        "revision",
+        "sintesis",
+        "supervisor"
+      ]
+    },
+    {
+      "trace_id": "b791d7b57120625f57a3b3312baac794",
+      "count": 31,
+      "nodes": [
+        "ARQ.initial",
+        "BM25",
+        "POST /tasks",
+        "Validation",
+        "analista",
+        "entrada",
+        "herramienta",
+        "investigador",
+        "orquestador",
+        "revision",
+        "sintesis",
+        "supervisor"
+      ]
+    },
+    {
+      "trace_id": "79a793ba54b7b9d55616e544e38cf1e9",
+      "count": 36,
+      "nodes": [
+        "ARQ.initial",
+        "ARQ.resume",
+        "BM25",
+        "HITL.approve",
+        "HITL.interrupt",
+        "POST /tasks",
+        "Validation",
+        "analista",
+        "entrada",
+        "herramienta",
+        "investigador",
+        "orquestador",
+        "revision",
+        "sintesis",
+        "supervisor"
+      ]
+    },
+    {
+      "trace_id": "4a3aae026e4908cee249244b8fe97b57",
+      "count": 32,
+      "nodes": [
+        "ARQ.initial",
+        "BM25",
+        "HITL.interrupt",
+        "HITL.reject",
+        "POST /tasks",
+        "Validation",
+        "analista",
+        "entrada",
+        "herramienta",
+        "investigador",
+        "orquestador",
+        "revision",
+        "supervisor"
+      ]
+    }
+  ],
+  "date": "2026-12-16",
+  "elapsed_ms": {
+    "mean": 1182.122,
+    "p95": 1550.437
+  },
+  "processing_ms": {
+    "mean": 728.614,
+    "p95": 765.143
+  },
+  "queue_ms": {
+    "mean": 252.893,
+    "p95": 349.629
+  },
+  "human_ms": {
+    "mean": 200.616,
+    "p95": 574.567
+  },
+  "DONE": 0.8,
+  "REJECTED": 0.2,
+  "FAILED": 0.0,
+  "input_tokens": 0,
+  "output_tokens": 0,
+  "estimated_usd": 0,
+  "phoenix_outage": "DONE during outage, new span after restart"
+}

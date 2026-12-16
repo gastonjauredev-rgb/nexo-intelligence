@@ -1,0 +1,194 @@
+{
+  "n": 5,
+  "simultaneous": 5,
+  "samples": [
+    {
+      "status": "DONE",
+      "queue_ms": 175.036,
+      "processing_ms": 2789.488,
+      "human_ms": 0.0,
+      "elapsed_ms": 2964.524,
+      "input_tokens": 43,
+      "output_tokens": 2,
+      "cached_tokens": 0,
+      "estimated_usd": 7.65e-06,
+      "mode": "gpt-4o-mini"
+    },
+    {
+      "status": "DONE",
+      "queue_ms": 185.3,
+      "processing_ms": 2967.622,
+      "human_ms": 0.0,
+      "elapsed_ms": 3152.922,
+      "input_tokens": 43,
+      "output_tokens": 2,
+      "cached_tokens": 0,
+      "estimated_usd": 7.65e-06,
+      "mode": "gpt-4o-mini"
+    },
+    {
+      "status": "DONE",
+      "queue_ms": 184.593,
+      "processing_ms": 3053.677,
+      "human_ms": 0.0,
+      "elapsed_ms": 3238.27,
+      "input_tokens": 43,
+      "output_tokens": 2,
+      "cached_tokens": 0,
+      "estimated_usd": 7.65e-06,
+      "mode": "gpt-4o-mini"
+    },
+    {
+      "status": "DONE",
+      "queue_ms": 409.993,
+      "processing_ms": 3155.543,
+      "human_ms": 137.108,
+      "elapsed_ms": 3702.644,
+      "input_tokens": 44,
+      "output_tokens": 2,
+      "cached_tokens": 0,
+      "estimated_usd": 7.8e-06,
+      "mode": "gpt-4o-mini"
+    },
+    {
+      "status": "REJECTED",
+      "queue_ms": 198.494,
+      "processing_ms": 3070.325,
+      "human_ms": 569.314,
+      "elapsed_ms": 3838.133,
+      "input_tokens": 43,
+      "output_tokens": 2,
+      "cached_tokens": 0,
+      "estimated_usd": 7.65e-06,
+      "mode": "gpt-4o-mini"
+    }
+  ],
+  "traces": [
+    {
+      "trace_id": "16e87baa828447bc95a8255b2e0d9c33",
+      "count": 22,
+      "nodes": [
+        "ARQ.initial",
+        "BM25",
+        "OpenAI \u00b7 clasificaci\u00f3n",
+        "POST /tasks",
+        "Validation",
+        "analista",
+        "entrada",
+        "herramienta",
+        "investigador",
+        "orquestador",
+        "revision",
+        "sintesis",
+        "supervisor"
+      ]
+    },
+    {
+      "trace_id": "c367206f072e71cbbe8dfc94dd17b540",
+      "count": 22,
+      "nodes": [
+        "ARQ.initial",
+        "BM25",
+        "OpenAI \u00b7 clasificaci\u00f3n",
+        "POST /tasks",
+        "Validation",
+        "analista",
+        "entrada",
+        "herramienta",
+        "investigador",
+        "orquestador",
+        "revision",
+        "sintesis",
+        "supervisor"
+      ]
+    },
+    {
+      "trace_id": "379106a1cd37ddcbff61425fea599351",
+      "count": 22,
+      "nodes": [
+        "ARQ.initial",
+        "BM25",
+        "OpenAI \u00b7 clasificaci\u00f3n",
+        "POST /tasks",
+        "Validation",
+        "analista",
+        "entrada",
+        "herramienta",
+        "investigador",
+        "orquestador",
+        "revision",
+        "sintesis",
+        "supervisor"
+      ]
+    },
+    {
+      "trace_id": "42b8a7a737ff142ffc2687f0b2b11d97",
+      "count": 37,
+      "nodes": [
+        "ARQ.initial",
+        "ARQ.resume",
+        "BM25",
+        "HITL.approve",
+        "HITL.interrupt",
+        "OpenAI \u00b7 clasificaci\u00f3n",
+        "POST /tasks",
+        "Validation",
+        "analista",
+        "entrada",
+        "herramienta",
+        "investigador",
+        "orquestador",
+        "revision",
+        "sintesis",
+        "supervisor"
+      ]
+    },
+    {
+      "trace_id": "3f6190137ec50887611786ca7a0a6880",
+      "count": 33,
+      "nodes": [
+        "ARQ.initial",
+        "BM25",
+        "HITL.interrupt",
+        "HITL.reject",
+        "OpenAI \u00b7 clasificaci\u00f3n",
+        "POST /tasks",
+        "Validation",
+        "analista",
+        "entrada",
+        "herramienta",
+        "investigador",
+        "orquestador",
+        "revision",
+        "supervisor"
+      ]
+    }
+  ],
+  "date": "2026-12-16",
+  "elapsed_ms": {
+    "mean": 3379.299,
+    "p95": 3838.133
+  },
+  "processing_ms": {
+    "mean": 3007.331,
+    "p95": 3155.543
+  },
+  "queue_ms": {
+    "mean": 230.683,
+    "p95": 409.993
+  },
+  "human_ms": {
+    "mean": 141.284,
+    "p95": 569.314
+  },
+  "DONE": 0.8,
+  "REJECTED": 0.2,
+  "FAILED": 0.0,
+  "input_tokens": 216,
+  "output_tokens": 10,
+  "estimated_usd": 3.84e-05,
+  "health": {
+    "samples": 56,
+    "max_ms": 46.467
+  }
+}
